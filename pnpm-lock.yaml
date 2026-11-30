@@ -29,6 +29,27 @@ importers:
 
   apps/web:
     dependencies:
+      '@upnamed/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@upnamed/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@upnamed/engines':
+        specifier: workspace:*
+        version: link:../../packages/engines
+      '@upnamed/jobs':
+        specifier: workspace:*
+        version: link:../../packages/jobs
+      '@upnamed/parser':
+        specifier: workspace:*
+        version: link:../../packages/parser
+      '@upnamed/verticals':
+        specifier: workspace:*
+        version: link:../../packages/verticals
+      drizzle-orm:
+        specifier: ^0.45.4
+        version: 0.45.4(@neondatabase/serverless@1.2.2)(@opentelemetry/api@1.10.0)
       next:
         specifier: 16.4.6
         version: 16.4.6(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -38,6 +59,9 @@ importers:
       react-dom:
         specifier: 19.3.0
         version: 19.3.0(react@19.3.0)
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
     devDependencies:
       '@tailwindcss/turbopack':
         specifier: 4.3.3
@@ -109,6 +133,9 @@ importers:
       '@upnamed/verticals':
         specifier: workspace:*
         version: link:../verticals
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
 
   packages/parser:
     dependencies:

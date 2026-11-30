@@ -1,7 +1,7 @@
 import { GoogleGenAI } from "@google/genai";
-import { toEngineError } from "./errors.js";
-import { estimateCost, type PriceEntry } from "./pricing.js";
-import type { Engine, EngineAnswer, EngineCitation, EngineRequest } from "./types.js";
+import { toEngineError } from "./errors";
+import { estimateCost, type PriceEntry } from "./pricing";
+import type { Engine, EngineAnswer, EngineCitation, EngineRequest } from "./types";
 
 export interface GeminiEngineConfig {
   apiKey: string;

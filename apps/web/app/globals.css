@@ -27,21 +27,36 @@
   --radius-xl: 20px;
 }
 
-html {
-  background: var(--color-paper);
-  color: var(--color-ink);
-  -webkit-font-smoothing: antialiased;
+/* Base styles live in the base layer so Tailwind utilities (text-white on a link button) win. */
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  a:hover {
+    color: var(--color-action);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-action);
+    outline-offset: 2px;
+  }
 }
 
-a {
-  color: inherit;
-}
-
-a:hover {
-  color: var(--color-action);
-}
-
-:focus-visible {
-  outline: 3px solid var(--color-action);
-  outline-offset: 2px;
+@layer components {
+  /* Highlighter-pen underline used in headlines. */
+  .marker {
+    background: linear-gradient(
+      transparent 58%,
+      var(--color-marker) 58%,
+      var(--color-marker) 92%,
+      transparent 92%
+    );
+  }
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { dedupeFixes, fixScore, rankFixes, robotsFixes, sourceGapFixes } from "../src/fixes.js";
-import { expandTemplates, normalizeQuestion } from "../src/questions.js";
-import { checkAiCrawlerAccess } from "../src/robots.js";
+import { dedupeFixes, fixScore, rankFixes, robotsFixes, sourceGapFixes } from "../src/fixes";
+import { expandTemplates, normalizeQuestion } from "../src/questions";
+import { checkAiCrawlerAccess } from "../src/robots";
 
 describe("checkAiCrawlerAccess", () => {
   it("treats a missing robots.txt as open", () => {

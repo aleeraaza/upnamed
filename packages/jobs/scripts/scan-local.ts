@@ -15,8 +15,8 @@ import { parseArgs } from "node:util";
 import { createEngines, type EnginesMode, parseEngineList } from "@upnamed/engines";
 import { type AnswerParser, ClaudeParser, HeuristicParser } from "@upnamed/parser";
 import { getVertical, starterQuestions } from "@upnamed/verticals";
-import { MemoryAnswerCache } from "../src/cache.js";
-import { runScan } from "../src/scan.js";
+import { MemoryAnswerCache } from "../src/cache";
+import { runScan } from "../src/scan";
 
 const envFile = fileURLToPath(new URL("../../../.env", import.meta.url));
 if (existsSync(envFile)) process.loadEnvFile(envFile);

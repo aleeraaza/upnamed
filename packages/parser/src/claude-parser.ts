@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
-import { heuristicExtract } from "./heuristic.js";
-import { EXTRACTION_SYSTEM, extractionUserMessage } from "./prompt.js";
+import { heuristicExtract } from "./heuristic";
+import { EXTRACTION_SYSTEM, extractionUserMessage } from "./prompt";
 import {
   type AnswerInput,
   type AnswerParser,
@@ -9,7 +9,7 @@ import {
   PARSER_VERSION,
   ParsedAnswerSchema,
   type ParseResult,
-} from "./schema.js";
+} from "./schema";
 
 export interface ClaudeParserConfig {
   apiKey: string;

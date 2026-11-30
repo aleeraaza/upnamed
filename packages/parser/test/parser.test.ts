@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { type EvalCase, scoreExtraction } from "../src/evaluate.js";
-import { heuristicExtract } from "../src/heuristic.js";
-import { normalizeParsed } from "../src/schema.js";
+import { type EvalCase, scoreExtraction } from "../src/evaluate";
+import { heuristicExtract } from "../src/heuristic";
+import { normalizeParsed } from "../src/schema";
 
 const cases = JSON.parse(
   readFileSync(new URL("../eval/cases.json", import.meta.url), "utf8"),

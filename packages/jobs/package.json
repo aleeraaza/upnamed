@@ -15,6 +15,7 @@
     "@upnamed/core": "workspace:*",
     "@upnamed/engines": "workspace:*",
     "@upnamed/parser": "workspace:*",
-    "@upnamed/verticals": "workspace:*"
+    "@upnamed/verticals": "workspace:*",
+    "zod": "^4.6.7"
   }
 }

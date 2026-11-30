@@ -1,5 +1,5 @@
 import type { EngineId } from "@upnamed/core";
-import type { Engine, EngineAnswer, EngineRequest } from "./types.js";
+import type { Engine, EngineAnswer, EngineRequest } from "./types";
 
 export interface FakeBusiness {
   name: string;

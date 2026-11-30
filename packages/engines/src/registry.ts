@@ -1,13 +1,13 @@
 import { ENGINE_IDS, type EngineId } from "@upnamed/core";
-import { type ClaudeEffort, ClaudeEngine } from "./claude.js";
-import { DataForSeoEngine } from "./dataforseo.js";
-import { EngineConfigError } from "./errors.js";
-import { FakeEngine } from "./fake.js";
-import { GeminiEngine } from "./gemini.js";
-import { OpenAIEngine } from "./openai.js";
-import { PerplexityEngine } from "./perplexity.js";
-import { priceFor } from "./pricing.js";
-import type { Engine } from "./types.js";
+import { type ClaudeEffort, ClaudeEngine } from "./claude";
+import { DataForSeoEngine } from "./dataforseo";
+import { EngineConfigError } from "./errors";
+import { FakeEngine } from "./fake";
+import { GeminiEngine } from "./gemini";
+import { OpenAIEngine } from "./openai";
+import { PerplexityEngine } from "./perplexity";
+import { priceFor } from "./pricing";
+import type { Engine } from "./types";
 
 export type EnginesMode = "fake" | "live";
 type Env = Record<string, string | undefined>;

@@ -1,5 +1,5 @@
 import { normalizeBusinessName } from "@upnamed/core";
-import type { ParsedAnswer } from "./schema.js";
+import type { ParsedAnswer } from "./schema";
 
 export interface EvalCase {
   id: string;

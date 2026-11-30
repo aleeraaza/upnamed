@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getVertical, LAW_PACK, starterQuestions, VERTICALS } from "../src/index.js";
+import { getVertical, LAW_PACK, starterQuestions, VERTICALS } from "../src/index";
 
 describe("vertical packs", () => {
   it("every pack has templates, sources and compliance notes", () => {

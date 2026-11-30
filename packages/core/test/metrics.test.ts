@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { computeScanMetrics, normalizeDomain, positionWeight } from "../src/metrics.js";
-import type { RunResult } from "../src/types.js";
+import { computeScanMetrics, normalizeDomain, positionWeight } from "../src/metrics";
+import type { RunResult } from "../src/types";
 
 const runs: RunResult[] = [
   {

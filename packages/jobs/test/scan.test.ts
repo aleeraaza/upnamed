@@ -8,8 +8,8 @@ import {
 } from "@upnamed/engines";
 import { HeuristicParser } from "@upnamed/parser";
 import { describe, expect, it } from "vitest";
-import { answerCacheKey, isoWeek, MemoryAnswerCache } from "../src/cache.js";
-import { runScan } from "../src/scan.js";
+import { answerCacheKey, isoWeek, MemoryAnswerCache } from "../src/cache";
+import { runScan } from "../src/scan";
 
 const locale = { country: "US", region: "Texas", city: "Houston", language: "en" };
 const noSleep = async () => {};

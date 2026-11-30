@@ -1,8 +1,8 @@
 import type { EngineId } from "@upnamed/core";
 import { z } from "zod";
-import { ProviderError, toEngineError } from "./errors.js";
-import { estimateCost, type PriceEntry } from "./pricing.js";
-import type { Engine, EngineAnswer, EngineCitation, EngineRequest } from "./types.js";
+import { ProviderError, toEngineError } from "./errors";
+import { estimateCost, type PriceEntry } from "./pricing";
+import type { Engine, EngineAnswer, EngineCitation, EngineRequest } from "./types";
 
 export interface DataForSeoEngineConfig {
   login: string;

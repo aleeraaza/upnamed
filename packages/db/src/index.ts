@@ -1,8 +1,8 @@
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
-import * as schema from "./schema.js";
+import * as schema from "./schema";
 
-export * from "./money.js";
+export * from "./money";
 export { schema };
 
 /** One client per process. `DATABASE_URL` must be Neon's pooled connection string. */

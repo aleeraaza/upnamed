@@ -1,5 +1,5 @@
-import { MATCH_THRESHOLD, REVIEW_THRESHOLD } from "./config.js";
-import { normalizeDomain } from "./metrics.js";
+import { MATCH_THRESHOLD, REVIEW_THRESHOLD } from "./config";
+import { normalizeDomain } from "./metrics";
 
 /** Words that don't distinguish one business from another. Removed before comparing names. */
 const NOISE_WORDS = new Set([

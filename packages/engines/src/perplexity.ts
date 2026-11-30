@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { ProviderError, toEngineError } from "./errors.js";
-import { estimateCost, type PriceEntry } from "./pricing.js";
-import type { Engine, EngineAnswer, EngineRequest } from "./types.js";
+import { ProviderError, toEngineError } from "./errors";
+import { estimateCost, type PriceEntry } from "./pricing";
+import type { Engine, EngineAnswer, EngineRequest } from "./types";
 
 export interface PerplexityEngineConfig {
   apiKey: string;

@@ -16,7 +16,7 @@ import {
   RateLimitedError,
 } from "@upnamed/engines";
 import type { AnswerParser, ParseResult } from "@upnamed/parser";
-import { type AnswerCache, answerCacheKey, isoWeek } from "./cache.js";
+import { type AnswerCache, answerCacheKey, isoWeek } from "./cache";
 
 export interface ScanQuestion {
   id: string;
@@ -49,6 +49,8 @@ export interface ScanInput {
   now?: Date;
   signal?: AbortSignal;
   onProgress?: (done: number, total: number) => void;
+  /** Called after each run finishes (any status), before `onProgress`. */
+  onRunDone?: (record: RunRecord) => void;
   /** Injected for tests so retries don't actually wait. */
   sleep?: (ms: number) => Promise<void>;
 }
@@ -65,6 +67,8 @@ export interface RunRecord {
   /** Names the matcher wasn't sure about, for the user to confirm once. */
   needsReview: { name: string; candidateId: string; score: number }[];
   unknownNames: string[];
+  /** Entities named in this answer (`self`, `competitor:<id>`, `unknown`), in answer order. */
+  mentionEntities: EntityRef[];
   error?: string;
   costUsd: number;
 }
@@ -169,7 +173,14 @@ export async function runScan(input: ScanInput): Promise<ScanOutput> {
   async function runOne(job: (typeof jobs)[number]): Promise<RunRecord> {
     const base = { questionId: job.q.id, engine: job.engine.id, attempt: job.attempt };
     if (spent >= input.budgetUsd) {
-      return { ...base, status: "skipped_budget", needsReview: [], unknownNames: [], costUsd: 0 };
+      return {
+        ...base,
+        status: "skipped_budget",
+        needsReview: [],
+        unknownNames: [],
+        mentionEntities: [],
+        costUsd: 0,
+      };
     }
     try {
       const key = answerCacheKey(job.engine.id, job.q.text, input.locale, job.attempt, week);
@@ -193,7 +204,7 @@ export async function runScan(input: ScanInput): Promise<ScanOutput> {
         input.signal,
       );
       spent += parse.costUsd;
-      const { needsReview, unknownNames } = toRunResult(
+      const { result, needsReview, unknownNames } = toRunResult(
         { ...base, answer, parse },
         input.self,
         input.competitors,
@@ -205,6 +216,7 @@ export async function runScan(input: ScanInput): Promise<ScanOutput> {
         parse,
         needsReview,
         unknownNames,
+        mentionEntities: result.mentions.map((m) => m.entity),
         costUsd: (cached ? 0 : answer.costUsd) + parse.costUsd,
       };
     } catch (error) {
@@ -214,6 +226,7 @@ export async function runScan(input: ScanInput): Promise<ScanOutput> {
         status: "failed",
         needsReview: [],
         unknownNames: [],
+        mentionEntities: [],
         error: error instanceof Error ? error.message : String(error),
         costUsd: 0,
       };
@@ -228,7 +241,9 @@ export async function runScan(input: ScanInput): Promise<ScanOutput> {
         while (queue.length > 0) {
           const job = queue.shift();
           if (!job) break;
-          records.push(await runOne(job));
+          const record = await runOne(job);
+          records.push(record);
+          input.onRunDone?.(record);
           done += 1;
           input.onProgress?.(done, total);
         }

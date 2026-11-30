@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { DataForSeoEngine } from "../src/dataforseo.js";
-import { EngineConfigError, RateLimitedError, toEngineError } from "../src/errors.js";
-import { FakeEngine } from "../src/fake.js";
-import { PerplexityEngine } from "../src/perplexity.js";
-import { estimateCost, priceFor } from "../src/pricing.js";
-import { createEngines, createLiveEngine, parseEngineList } from "../src/registry.js";
+import { DataForSeoEngine } from "../src/dataforseo";
+import { EngineConfigError, RateLimitedError, toEngineError } from "../src/errors";
+import { FakeEngine } from "../src/fake";
+import { PerplexityEngine } from "../src/perplexity";
+import { estimateCost, priceFor } from "../src/pricing";
+import { createEngines, createLiveEngine, parseEngineList } from "../src/registry";
 
 const locale = { country: "US", region: "Texas", city: "Houston", language: "en" };
 

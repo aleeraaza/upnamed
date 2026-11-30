@@ -1,4 +1,4 @@
-import { AI_CRAWLERS } from "./config.js";
+import { AI_CRAWLERS } from "./config";
 
 interface Group {
   agents: string[];

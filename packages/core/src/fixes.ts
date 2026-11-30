@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { FIX_EFFORT_OFFSET, FIX_IMPACT_SCALE } from "./config.js";
-import type { CrawlerAccess } from "./robots.js";
-import { ENGINE_IDS, type SourceCount } from "./types.js";
+import { FIX_EFFORT_OFFSET, FIX_IMPACT_SCALE } from "./config";
+import type { CrawlerAccess } from "./robots";
+import { ENGINE_IDS, type SourceCount } from "./types";
 
 export const FixSchema = z.object({
   /** Stable key used to dedupe the same fix across scans, e.g. `robots:GPTBot` or `source:avvo.com`. */
@@ -27,11 +27,11 @@ export function fixScore(fix: Pick<Fix, "impact" | "effortMinutes">): number {
   return (fix.impact * FIX_IMPACT_SCALE) / (fix.effortMinutes + FIX_EFFORT_OFFSET);
 }
 
-/** Sort by score (desc), then title for a stable order. Returns a new array. */
+/** Sort by score (desc). Ties keep their input order (callers pass the most important first). Returns a new array. */
 export function rankFixes<T extends Pick<Fix, "impact" | "effortMinutes" | "title">>(
   fixes: T[],
 ): T[] {
-  return [...fixes].sort((a, b) => fixScore(b) - fixScore(a) || a.title.localeCompare(b.title));
+  return [...fixes].sort((a, b) => fixScore(b) - fixScore(a));
 }
 
 /** Keep the first fix per key, drop keys that are already open or done. */

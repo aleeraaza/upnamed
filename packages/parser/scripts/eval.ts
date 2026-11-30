@@ -5,10 +5,10 @@
  * Exits 1 when F1 is below EVAL_MIN_F1 (default 0.95).
  */
 import { readFileSync } from "node:fs";
-import { ClaudeParser } from "../src/claude-parser.js";
-import { type EvalCase, scoreExtraction } from "../src/evaluate.js";
-import { HeuristicParser } from "../src/heuristic.js";
-import type { AnswerParser } from "../src/schema.js";
+import { ClaudeParser } from "../src/claude-parser";
+import { type EvalCase, scoreExtraction } from "../src/evaluate";
+import { HeuristicParser } from "../src/heuristic";
+import type { AnswerParser } from "../src/schema";
 
 const cases = JSON.parse(
   readFileSync(new URL("../eval/cases.json", import.meta.url), "utf8"),

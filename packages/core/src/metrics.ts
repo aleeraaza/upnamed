@@ -1,4 +1,4 @@
-import { POSITION_WEIGHTS, TOP_SOURCES_LIMIT } from "./config.js";
+import { POSITION_WEIGHTS, TOP_SOURCES_LIMIT } from "./config";
 import type {
   EngineBreakdown,
   EngineId,
@@ -7,7 +7,7 @@ import type {
   RunResult,
   ScanMetrics,
   SourceCount,
-} from "./types.js";
+} from "./types";
 
 /** Weight for a 1-based position. Position < 1 is treated as 1. */
 export function positionWeight(position: number): number {

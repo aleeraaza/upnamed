@@ -6,7 +6,7 @@ import {
   type ParsedAnswer,
   type ParsedBusiness,
   type ParseResult,
-} from "./schema.js";
+} from "./schema";
 
 const LIST_ITEM = /^\s*(?:\d+[.)]|[-*•])\s+(.*)$/;
 const BOLD = /\*\*([^*]{2,80})\*\*/g;

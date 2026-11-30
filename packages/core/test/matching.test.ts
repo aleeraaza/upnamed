@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { jaroWinkler, matchBusiness, normalizeBusinessName } from "../src/matching.js";
+import { jaroWinkler, matchBusiness, normalizeBusinessName } from "../src/matching";
 
 describe("normalizeBusinessName", () => {
   it("drops legal suffixes, punctuation and noise words", () => {
