@@ -1,0 +1,20 @@
+{
+  "name": "@upnamed/engines",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.15.0",
+    "@google/genai": "^3.6.1",
+    "@upnamed/core": "workspace:*",
+    "openai": "^7.66.0",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+/* Upnamed design tokens (BUILD_GUIDE §8, from the approved design canvas). */
+@theme {
+  --color-paper: #f5f6f3;
+  --color-paper-2: #e9ebe5;
+  --color-card: #ffffff;
+  --color-ink: #0c0f14;
+  --color-ink-2: #151a22;
+  --color-text-2: #3a414d;
+  --color-muted: #4a5260;
+  --color-line: #d9dcd6;
+  --color-line-2: #eceee9;
+  --color-action: #2b3fe0;
+  --color-marker: #f2e14c;
+  --color-up: #8fa0ff;
+  --color-down: #ff9f5a;
+  --color-down-ink: #b4480c;
+
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+}
+
+a:hover {
+  color: var(--color-action);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-action);
+  outline-offset: 2px;
+}

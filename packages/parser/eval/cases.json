@@ -1,0 +1,44 @@
+[
+  {
+    "id": "law-numbered-bold",
+    "source": "synthetic",
+    "question": "Who's the best immigration lawyer in Houston for a work visa?",
+    "answer": "Here are three firms in Houston with strong reviews for employment-based visas:\n\n1. **Alvarez & Reyes Immigration**: H-1B and L-1 focus, 4.9 on Avvo.\n2. **Harbor Point Law Group**: frequently cited for fast filings.\n3. **Calloway Visa Partners**: free first consultation.\n\nYou can compare reviews on Avvo and Justia before booking.",
+    "expected": ["Alvarez & Reyes Immigration", "Harbor Point Law Group", "Calloway Visa Partners"]
+  },
+  {
+    "id": "law-headings",
+    "source": "synthetic",
+    "question": "best car accident lawyer in Dallas",
+    "answer": "### 1. Benton Crane Injury Lawyers\nKnown for large settlements in trucking cases.\n\n### 2. Delgado Personal Injury\nBilingual team, no fee unless you win.\n\nAlways check the State Bar of Texas website before hiring.",
+    "expected": ["Benton Crane Injury Lawyers", "Delgado Personal Injury"]
+  },
+  {
+    "id": "law-none",
+    "source": "synthetic",
+    "question": "affordable green card attorney Houston",
+    "answer": "Costs vary widely. Many attorneys charge flat fees between $1,500 and $5,000. Check reviews on Avvo or Yelp and ask about payment plans during a consultation.",
+    "expected": []
+  },
+  {
+    "id": "shopify-bullets",
+    "source": "synthetic",
+    "question": "best running shoes for flat feet under $150",
+    "answer": "Good options under $150:\n\n- **Stridewell Arch Pro** — firm medial support, $130.\n- **Lumen Glide 4** — wide toe box.\n- **Northpeak Trail Max** — best for trails.\n\n**Tip:** get your gait checked at a running store.",
+    "expected": ["Stridewell Arch Pro", "Lumen Glide 4", "Northpeak Trail Max"]
+  },
+  {
+    "id": "home-negative",
+    "source": "synthetic",
+    "question": "emergency AC repair near Phoenix",
+    "answer": "1. **Desert Breeze Cooling** - 24/7 service and upfront pricing.\n2. **Coolpoint HVAC** - fast response times.\n3. **Valley Air Pros** - some customers complain about surprise fees, so get a quote first.",
+    "expected": ["Desert Breeze Cooling", "Coolpoint HVAC", "Valley Air Pros"]
+  },
+  {
+    "id": "plain-dash-list",
+    "source": "synthetic",
+    "question": "Spanish-speaking immigration lawyer in Houston",
+    "answer": "A few firms with Spanish-speaking attorneys:\n- Sandoval Law: family and asylum cases.\n- Ortega Garza Immigration: free first call.\nAsk each firm about their experience with your visa type.",
+    "expected": ["Sandoval Law", "Ortega Garza Immigration"]
+  }
+]

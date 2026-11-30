@@ -1,0 +1,20 @@
+{
+  "name": "@upnamed/jobs",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "scan:local": "tsx scripts/scan-local.ts"
+  },
+  "dependencies": {
+    "@upnamed/core": "workspace:*",
+    "@upnamed/engines": "workspace:*",
+    "@upnamed/parser": "workspace:*",
+    "@upnamed/verticals": "workspace:*"
+  }
+}
