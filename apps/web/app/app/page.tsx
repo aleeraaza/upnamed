@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { AppShell } from "@/components/app/app-shell";
 import { EngineTable } from "@/components/app/engine-table";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 import { getDemoWorkspace } from "@/lib/demo";
 
 export const metadata: Metadata = {
@@ -17,12 +21,22 @@ const ENGINE_LABEL: Record<string, string> = {
   google_ai_mode: "AI Mode",
 };
 
+/** Share-of-voice colours, in order: you first, then competitors. All theme chart tokens. */
+const SOV_COLORS = ["bg-chart-2", "bg-chart-3", "bg-chart-4", "bg-chart-5"];
+
 const pct = (n: number) => `${Math.round(n * 100)}%`;
 
 export default async function OverviewPage() {
   const ws = await getDemoWorkspace();
   const m = ws.metrics;
   const totalMentions = ws.shareOfVoice.reduce((a, s) => a + s.mentions, 0) || 1;
+  let other = 0;
+  const sov = ws.shareOfVoice.map((v) => ({
+    ...v,
+    share: v.mentions / totalMentions,
+    color: v.you ? "bg-chart-1" : (SOV_COLORS[other++] ?? "bg-chart-5"),
+  }));
+
   const kpis = [
     {
       label: "Visibility score",
@@ -31,8 +45,8 @@ export default async function OverviewPage() {
     },
     { label: "Mention rate", value: pct(m.mentionRate), note: `${m.runs} answers` },
     {
-      label: "Avg. position when named",
-      value: m.avgPosition === null ? "—" : String(m.avgPosition),
+      label: "Avg. position",
+      value: m.avgPosition === null ? "—" : String(Math.round(m.avgPosition * 10) / 10),
       note: "1 = named first",
     },
     {
@@ -43,114 +57,107 @@ export default async function OverviewPage() {
   ];
 
   return (
-    <AppShell active="overview" workspaceName={ws.name} fixCount={ws.fixes.length}>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-1.5">
-          <p className="m-0 font-mono text-xs tracking-[0.06em] text-muted uppercase">
-            {ws.vertical} · {ws.place} · {ws.questions.length} questions · {ws.engines.length}{" "}
-            engines
-          </p>
-          <h1 className="m-0 font-display text-[40px] font-extrabold tracking-[-0.03em]">
-            Overview
-          </h1>
+    <AppShell
+      active="overview"
+      title="Overview"
+      workspaceName={ws.name}
+      place={ws.place}
+      fixCount={ws.fixes.length}
+      actions={
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-muted-foreground">Opens with accounts</span>
+          <Button disabled>Run scan</Button>
         </div>
-        <button
-          type="button"
-          disabled
-          title="Available once accounts open"
-          className="cursor-not-allowed rounded-[10px] border-0 bg-action px-[18px] py-3 text-[15px] font-semibold text-white opacity-60"
-        >
-          Run scan now
-        </button>
+      }
+    >
+      <div className="flex flex-col gap-1">
+        <h1 className="m-0 text-2xl font-bold tracking-tight">Overview</h1>
+        <p className="m-0 text-sm text-muted-foreground">
+          {ws.vertical} · {ws.place} · {ws.questions.length} questions · {ws.engines.length} engines
+        </p>
       </div>
 
-      <section
-        aria-label="Key numbers"
-        className="grid grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))] gap-3"
-      >
+      <section aria-label="Key numbers" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {kpis.map((k) => (
-          <div
-            key={k.label}
-            className="flex flex-col gap-2 rounded-2xl border border-line bg-white px-5 py-[18px]"
-          >
-            <span className="text-sm text-muted">{k.label}</span>
-            <span className="font-display text-[40px] leading-none font-extrabold tracking-[-0.02em]">
-              {k.value}
-            </span>
-            <span className="font-mono text-[13px] text-muted">{k.note}</span>
-          </div>
+          <Card key={k.label} size="sm" className="gap-1 px-4">
+            <span className="text-[13px] text-muted-foreground">{k.label}</span>
+            <span className="text-3xl font-bold tracking-tight">{k.value}</span>
+            <span className="text-xs text-muted-foreground">{k.note}</span>
+          </Card>
         ))}
       </section>
 
-      <section className="grid grid-cols-[repeat(auto-fit,minmax(min(420px,100%),1fr))] gap-4">
-        <div className="flex flex-col gap-3.5 rounded-2xl border border-line bg-white p-[22px]">
-          <h2 className="m-0 text-lg font-semibold">By engine</h2>
-          {ws.engines.map((e) => {
-            const b = m.byEngine[e];
-            return (
-              <div key={e} className="flex flex-col gap-1.5">
-                <div className="flex justify-between gap-3 text-[15px]">
+      <section className="grid gap-3 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle className="font-semibold">By engine</CardTitle>
+            <CardDescription>How often each engine named you</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3">
+            {ws.engines.map((e) => {
+              const b = m.byEngine[e];
+              const rate = b?.mentionRate ?? 0;
+              return (
+                <div key={e} className="grid grid-cols-[110px_1fr_44px] items-center gap-3 text-sm">
                   <span>{ENGINE_LABEL[e]}</span>
-                  <span className="font-mono">
-                    {pct(b?.mentionRate ?? 0)} · score {Math.round(b?.visibilityScore ?? 0)}
-                  </span>
-                </div>
-                <div className="h-2 rounded bg-line-2">
-                  <div
-                    className="h-2 rounded bg-action"
-                    style={{ width: `${Math.max(2, (b?.mentionRate ?? 0) * 100)}%` }}
+                  <Progress
+                    value={rate * 100}
+                    aria-label={`${ENGINE_LABEL[e]} mention rate`}
+                    className="h-2"
                   />
+                  <span className="text-right tabular-nums">{pct(rate)}</span>
                 </div>
-              </div>
-            );
-          })}
-        </div>
-        <div className="flex flex-col gap-3.5 rounded-2xl border border-line bg-white p-[22px]">
-          <h2 className="m-0 text-lg font-semibold">Share of voice</h2>
-          {ws.shareOfVoice.map((v) => {
-            const share = v.mentions / totalMentions;
-            return (
-              <div key={v.name} className="flex flex-col gap-1.5">
-                <div
-                  className={`flex justify-between gap-3 text-[15px] ${v.you ? "font-semibold" : ""}`}
+              );
+            })}
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle className="font-semibold">Share of voice</CardTitle>
+            <CardDescription>Mentions across all answers</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <div className="flex h-3.5 overflow-hidden rounded-full" aria-hidden="true">
+              {sov.map((v) => (
+                <div key={v.name} className={v.color} style={{ width: `${v.share * 100}%` }} />
+              ))}
+            </div>
+            <ul className="m-0 grid list-none grid-cols-1 gap-2 p-0 text-sm sm:grid-cols-2">
+              {sov.map((v) => (
+                <li
+                  key={v.name}
+                  className={`flex items-center gap-2 ${v.you ? "font-semibold" : "text-muted-foreground"}`}
                 >
-                  <span>
-                    {v.name}
-                    {v.you ? " (you)" : ""}
-                  </span>
-                  <span className="font-mono">{pct(share)}</span>
-                </div>
-                <div className="h-2 rounded bg-line-2">
-                  <div
-                    className={`h-2 rounded ${v.you ? "bg-action" : "bg-ink"}`}
-                    style={{ width: `${Math.max(2, share * 100)}%` }}
-                  />
-                </div>
-              </div>
-            );
-          })}
-        </div>
+                  <span className={`size-2.5 shrink-0 rounded-sm ${v.color}`} aria-hidden="true" />
+                  {v.name}
+                  {v.you ? " (you)" : ""}
+                  <span className="ml-auto tabular-nums">{pct(v.share)}</span>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
       </section>
 
       <EngineTable rows={ws.questions} engines={ws.engines} />
 
-      <section
-        aria-label="Top cited sources"
-        className="flex flex-col gap-3 rounded-2xl bg-ink p-[22px] text-white"
-      >
-        <h2 className="m-0 text-lg font-semibold">Sites the AI read most</h2>
-        <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(220px,100%),1fr))] gap-2 p-0">
+      <Card>
+        <CardHeader>
+          <CardTitle className="font-semibold">Sites the AI read most</CardTitle>
+          <CardDescription>Cited across all answers this scan</CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {m.topSources.slice(0, 6).map((s) => (
-            <li
+            <div
               key={s.domain}
-              className="flex justify-between gap-3 border-t border-[#262D38] py-3 text-[15px]"
+              className="flex items-center justify-between rounded-lg border px-3.5 py-2.5 text-sm"
             >
               <span>{s.domain}</span>
-              <span className="font-mono text-[#9AA2AF]">{s.runs} answers</span>
-            </li>
+              <Badge variant="secondary">{s.runs} answers</Badge>
+            </div>
           ))}
-        </ul>
-      </section>
+        </CardContent>
+      </Card>
     </AppShell>
   );
 }

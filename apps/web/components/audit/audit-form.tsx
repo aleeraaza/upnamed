@@ -1,43 +1,60 @@
 "use client";
 
+import { AlertCircle, ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Script from "next/script";
 import { type FormEvent, useState } from "react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Spinner } from "@/components/ui/spinner";
+import { cn } from "@/lib/utils";
 
 type Vertical = "law" | "shopify" | "home_services";
 
 const VERTICALS: {
   id: Vertical;
   label: string;
+  hint: string;
   servicesLabel: string;
-  servicesHint: string;
+  servicesPh: string;
   namePh: string;
 }[] = [
   {
     id: "law",
     label: "Law firm",
-    servicesLabel: "Main practice areas",
-    servicesHint: "immigration, H-1B visas, green cards",
+    hint: "Practice areas",
+    servicesLabel: "Practice areas",
+    servicesPh: "immigration, H-1B visas, green cards",
     namePh: "Sandoval Law",
   },
   {
     id: "shopify",
     label: "Online store",
+    hint: "Products",
     servicesLabel: "Main products",
-    servicesHint: "running shoes, trail shoes",
+    servicesPh: "running shoes, trail shoes",
     namePh: "Lumen Footwear",
   },
   {
     id: "home_services",
     label: "Home services",
+    hint: "Services",
     servicesLabel: "Main services",
-    servicesHint: "AC repair, furnace installation",
+    servicesPh: "AC repair, furnace installation",
     namePh: "Desert Breeze Cooling",
   },
 ];
-
-const input =
-  "rounded-[10px] border border-[#C9CDC6] bg-white px-3.5 py-[13px] text-base text-ink placeholder:text-[#8A919C] focus:border-action";
 
 interface Props {
   defaultName: string;
@@ -97,163 +114,121 @@ export function AuditForm({ defaultName, turnstileSiteKey }: Props) {
   const needsCity = vertical !== "shopify";
 
   return (
-    <form
-      onSubmit={onSubmit}
-      aria-label="Free audit"
-      className="flex flex-col gap-5 rounded-[20px] border border-line bg-white p-8 shadow-[0_30px_60px_-40px_rgba(12,15,20,0.35)]"
-    >
-      <fieldset className="m-0 flex flex-col gap-2.5 border-0 p-0">
-        <legend className="mb-2.5 text-sm font-semibold">Your business is a…</legend>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(140px,100%),1fr))] gap-2">
-          {VERTICALS.map((x) => {
-            const selected = x.id === vertical;
-            return (
-              <label
-                key={x.id}
-                className={`flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl px-3.5 py-3 text-[15px] ${
-                  selected
-                    ? "border-2 border-ink bg-paper font-semibold"
-                    : "border border-[#C9CDC6]"
-                }`}
+    <Card className="shadow-[0_1px_2px_rgba(24,24,27,0.05),0_20px_50px_-30px_rgba(24,24,27,0.2)]">
+      <CardHeader>
+        <CardTitle className="text-lg font-semibold">Your business</CardTitle>
+        <CardDescription>Takes 30 seconds to fill in.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={onSubmit} aria-label="Free audit">
+          <FieldGroup>
+            <FieldSet>
+              <FieldLegend variant="label">Type</FieldLegend>
+              <RadioGroup
+                value={vertical}
+                onValueChange={(val) => setVertical(val as Vertical)}
+                className="grid grid-cols-3 gap-2"
               >
-                <input
-                  type="radio"
-                  name="vertical"
-                  value={x.id}
-                  checked={selected}
-                  onChange={() => setVertical(x.id)}
-                  className="accent-action"
-                />
-                {x.label}
-              </label>
-            );
-          })}
-        </div>
-      </fieldset>
+                {VERTICALS.map((x) => (
+                  <FieldLabel
+                    key={x.id}
+                    htmlFor={`v-${x.id}`}
+                    className={cn(
+                      "cursor-pointer flex-col items-start gap-0.5 rounded-lg border p-3 font-medium",
+                      x.id === vertical && "border-primary bg-accent ring-1 ring-primary",
+                    )}
+                  >
+                    <RadioGroupItem id={`v-${x.id}`} value={x.id} className="sr-only" />
+                    {x.label}
+                    <span className="text-xs font-normal text-muted-foreground">{x.hint}</span>
+                  </FieldLabel>
+                ))}
+              </RadioGroup>
+            </FieldSet>
 
-      <div className="flex flex-col gap-2">
-        <label htmlFor="f-name" className="text-sm font-semibold">
-          Business name
-        </label>
-        <input
-          id="f-name"
-          name="businessName"
-          required
-          maxLength={120}
-          defaultValue={defaultName}
-          placeholder={v.namePh}
-          className={input}
-        />
-      </div>
+            <Field>
+              <FieldLabel htmlFor="f-name">Business name</FieldLabel>
+              <Input
+                id="f-name"
+                name="businessName"
+                required
+                maxLength={120}
+                defaultValue={defaultName}
+                placeholder={v.namePh}
+              />
+            </Field>
 
-      <div className="flex flex-col gap-2">
-        <label htmlFor="f-site" className="text-sm font-semibold">
-          Website <span className="font-normal text-muted">(optional, helps us match you)</span>
-        </label>
-        <input
-          id="f-site"
-          name="website"
-          maxLength={200}
-          placeholder="yourbusiness.com"
-          className={input}
-        />
-      </div>
+            <Field>
+              <FieldLabel htmlFor="f-site">
+                Website <span className="font-normal text-muted-foreground">optional</span>
+              </FieldLabel>
+              <Input id="f-site" name="website" maxLength={200} placeholder="yourbusiness.com" />
+            </Field>
 
-      {needsCity ? (
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(180px,100%),1fr))] gap-3">
-          <div className="flex flex-col gap-2">
-            <label htmlFor="f-city" className="text-sm font-semibold">
-              City
-            </label>
-            <input
-              id="f-city"
-              name="city"
-              required
-              maxLength={80}
-              placeholder="Houston"
-              className={input}
-            />
-          </div>
-          <div className="flex flex-col gap-2">
-            <label htmlFor="f-region" className="text-sm font-semibold">
-              State
-            </label>
-            <input
-              id="f-region"
-              name="region"
-              maxLength={80}
-              placeholder="Texas"
-              className={input}
-            />
-          </div>
-        </div>
-      ) : null}
+            {needsCity ? (
+              <div className="grid grid-cols-2 gap-3">
+                <Field>
+                  <FieldLabel htmlFor="f-city">City</FieldLabel>
+                  <Input id="f-city" name="city" required maxLength={80} placeholder="Houston" />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="f-region">State</FieldLabel>
+                  <Input id="f-region" name="region" maxLength={80} placeholder="Texas" />
+                </Field>
+              </div>
+            ) : null}
 
-      <div className="flex flex-col gap-2">
-        <label htmlFor="f-services" className="text-sm font-semibold">
-          {v.servicesLabel}
-        </label>
-        <input
-          id="f-services"
-          name="services"
-          required
-          maxLength={200}
-          placeholder={v.servicesHint}
-          aria-describedby="f-services-hint"
-          className={input}
-        />
-        <span id="f-services-hint" className="text-[13px] text-muted">
-          Separate with commas. Up to 3.
-        </span>
-      </div>
+            <Field>
+              <FieldLabel htmlFor="f-services">{v.servicesLabel}</FieldLabel>
+              <Input
+                id="f-services"
+                name="services"
+                required
+                maxLength={200}
+                placeholder={v.servicesPh}
+              />
+              <FieldDescription>Up to 3, separated by commas.</FieldDescription>
+            </Field>
 
-      <div className="flex flex-col gap-2">
-        <label htmlFor="f-comp" className="text-sm font-semibold">
-          A competitor you watch <span className="font-normal text-muted">(optional)</span>
-        </label>
-        <input id="f-comp" name="competitor" maxLength={120} className={input} />
-      </div>
+            <Field>
+              <FieldLabel htmlFor="f-comp">
+                A competitor you watch{" "}
+                <span className="font-normal text-muted-foreground">optional</span>
+              </FieldLabel>
+              <Input id="f-comp" name="competitor" maxLength={120} />
+            </Field>
 
-      {turnstileSiteKey ? (
-        <>
-          <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />
-          <div className="cf-turnstile min-h-16" data-sitekey={turnstileSiteKey} />
-        </>
-      ) : null}
+            {turnstileSiteKey ? (
+              <>
+                <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />
+                <div className="cf-turnstile min-h-16" data-sitekey={turnstileSiteKey} />
+              </>
+            ) : null}
 
-      {error ? (
-        <p
-          role="alert"
-          className="m-0 rounded-[10px] bg-[#FFF1E8] px-3.5 py-3 text-[15px] text-down-ink"
-        >
-          {error}
-        </p>
-      ) : null}
+            {error ? (
+              <Alert variant="destructive" role="alert">
+                <AlertCircle />
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            ) : null}
 
-      <button
-        type="submit"
-        disabled={submitting}
-        className="flex cursor-pointer items-center justify-center gap-2.5 rounded-xl border-0 bg-action px-5 py-4 text-[17px] font-semibold text-white hover:bg-[#2233c4] disabled:cursor-wait disabled:opacity-70"
-      >
-        {submitting ? "Starting your audit…" : "Run my free audit"}
-        {submitting ? null : (
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <path d="M5 12h14M13 6l6 6-6 6" />
-          </svg>
-        )}
-      </button>
-      <p className="m-0 text-[13px] leading-normal text-muted">
-        Upnamed is independent and not affiliated with OpenAI, Google, Anthropic or Perplexity.
-      </p>
-    </form>
+            <Button type="submit" size="lg" disabled={submitting} className="h-11 text-[15px]">
+              {submitting ? (
+                <>
+                  <Spinner /> Starting your audit…
+                </>
+              ) : (
+                <>
+                  Run my free audit <ArrowRight />
+                </>
+              )}
+            </Button>
+            <p className="m-0 text-center text-xs text-muted-foreground">
+              Independent. Not affiliated with OpenAI, Google, Anthropic or Perplexity.
+            </p>
+          </FieldGroup>
+        </form>
+      </CardContent>
+    </Card>
   );
 }

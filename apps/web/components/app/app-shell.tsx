@@ -1,88 +1,182 @@
+import {
+  BookOpenText,
+  ChevronsUpDown,
+  Globe,
+  LayoutDashboard,
+  ListChecks,
+  MessageSquareText,
+  Users,
+  Wrench,
+} from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
+import { Separator } from "@/components/ui/separator";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuBadge,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components/ui/sidebar";
 import { Wordmark } from "@/components/wordmark";
 
-const NAV = [
-  { href: "/app", label: "Overview", key: "overview" },
-  { href: "/app/fixes", label: "Fixes", key: "fixes" },
-] as const;
+type Section = "overview" | "fixes";
 
-const LATER = ["Questions", "Answers", "Competitors", "Sources", "Reports", "Settings"];
+const NAV: { key: Section; href: string; label: string; icon: typeof LayoutDashboard }[] = [
+  { key: "overview", href: "/app", label: "Overview", icon: LayoutDashboard },
+  { key: "fixes", href: "/app/fixes", label: "Fixes", icon: Wrench },
+];
 
-/** App layout from the design: dark sidebar with client switcher, content on paper. */
+const SOON = [
+  { label: "Questions", icon: ListChecks },
+  { label: "Answers", icon: MessageSquareText },
+  { label: "Competitors", icon: Users },
+  { label: "Sources", icon: Globe },
+  { label: "Reports", icon: BookOpenText },
+];
+
+/** App layout (design canvas "App — Overview"): shadcn sidebar + inset content. */
 export function AppShell({
   active,
+  title,
   workspaceName,
+  place,
   fixCount,
+  actions,
   children,
 }: {
-  active: "overview" | "fixes";
+  active: Section;
+  title: string;
   workspaceName: string;
+  place: string;
   fixCount: number;
+  actions?: ReactNode;
   children: ReactNode;
 }) {
+  const initials = workspaceName
+    .split(/\s+/)
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
   return (
-    <div className="flex min-h-screen flex-wrap bg-paper text-ink">
-      <aside className="box-border flex max-w-full flex-[1_1_240px] flex-col gap-6 bg-ink px-4 py-[22px] text-[#D5D9E0]">
-        <Link href="/" className="px-2 text-white no-underline hover:text-white">
-          <Wordmark inverted />
-        </Link>
-        <div className="flex flex-col gap-0.5 rounded-xl border border-[#262D38] bg-ink-2 p-3 text-white">
-          <span className="text-xs text-[#9AA2AF]">Client</span>
-          <span className="text-[15px] font-semibold">{workspaceName}</span>
-        </div>
-        <nav aria-label="App" className="flex flex-col gap-0.5 text-[15px]">
-          {NAV.map((n) => {
-            const current = n.key === active;
-            return (
-              <Link
-                key={n.key}
-                href={n.href}
-                aria-current={current ? "page" : undefined}
-                className={`flex justify-between rounded-[10px] px-3 py-[11px] no-underline ${
-                  current
-                    ? "bg-marker font-semibold text-ink hover:text-ink"
-                    : "text-[#D5D9E0] hover:text-white"
-                }`}
-              >
-                {n.label}
-                {n.key === "fixes" ? (
-                  <span
-                    className={`rounded-md px-[7px] py-0.5 font-mono text-xs ${
-                      current ? "bg-ink text-marker" : "bg-[#262D38]"
-                    }`}
-                  >
-                    {fixCount}
-                  </span>
-                ) : null}
-              </Link>
-            );
-          })}
-          {LATER.map((l) => (
-            <span
-              key={l}
-              className="flex justify-between rounded-[10px] px-3 py-[11px] text-[#8B93A1]"
-            >
-              {l}
-              <span className="font-mono text-[10px]">SOON</span>
-            </span>
-          ))}
-        </nav>
-        <div className="mt-auto flex flex-col gap-1 border-t border-[#262D38] px-2 pt-4 text-[13px] text-[#9AA2AF]">
-          <span>Demo workspace</span>
-          <span>Sample data from offline engines</span>
-        </div>
-      </aside>
-      <main className="box-border flex min-w-0 flex-[999_1_560px] flex-col gap-6 px-9 pt-7 pb-12">
-        <p className="m-0 rounded-[10px] border border-line bg-white px-4 py-3 text-sm text-text-2">
-          <strong>Demo.</strong> This is a sample law firm scanned with offline test engines. Your
-          real numbers appear here once accounts open.{" "}
-          <Link href="/audit" className="font-semibold">
-            Run a free audit on your business →
+    <SidebarProvider>
+      <Sidebar>
+        <SidebarHeader className="gap-3">
+          <Link href="/" className="px-2 pt-1" aria-label="Upnamed home">
+            <Wordmark className="text-base" />
           </Link>
-        </p>
-        {children}
-      </main>
-    </div>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton size="lg" className="border bg-background" tooltip="Switch client">
+                <Avatar className="size-7 rounded-md">
+                  <AvatarFallback className="rounded-md bg-accent text-xs font-semibold text-accent-foreground">
+                    {initials}
+                  </AvatarFallback>
+                </Avatar>
+                <span className="flex flex-col leading-tight">
+                  <span className="text-[13px] font-semibold">{workspaceName}</span>
+                  <span className="text-[11px] text-muted-foreground">{place}</span>
+                </span>
+                <ChevronsUpDown className="ml-auto" />
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupLabel>Workspace</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {NAV.map((n) => (
+                  <SidebarMenuItem key={n.key}>
+                    <SidebarMenuButton asChild isActive={n.key === active} tooltip={n.label}>
+                      <Link href={n.href} aria-current={n.key === active ? "page" : undefined}>
+                        <n.icon />
+                        <span>{n.label}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                    {n.key === "fixes" ? (
+                      <SidebarMenuBadge className="bg-accent text-accent-foreground">
+                        {fixCount}
+                      </SidebarMenuBadge>
+                    ) : null}
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+          <SidebarGroup>
+            <SidebarGroupLabel>Coming soon</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {SOON.map((s) => (
+                  <SidebarMenuItem key={s.label}>
+                    <SidebarMenuButton
+                      disabled
+                      aria-disabled="true"
+                      className="text-muted-foreground"
+                    >
+                      <s.icon />
+                      <span>{s.label}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
+        <SidebarFooter>
+          <div className="flex flex-col gap-1.5 rounded-lg border bg-background p-3 text-xs text-muted-foreground">
+            <span className="font-semibold text-foreground">Demo workspace</span>
+            Sample data from offline engines.
+            <Link href="/audit" className="font-medium text-primary hover:underline">
+              Run a free audit →
+            </Link>
+          </div>
+        </SidebarFooter>
+      </Sidebar>
+      <SidebarInset>
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3 md:px-6">
+          <div className="flex items-center gap-2">
+            <SidebarTrigger />
+            <Separator orientation="vertical" className="mr-1 h-4" />
+            <Breadcrumb>
+              <BreadcrumbList>
+                <BreadcrumbItem className="hidden sm:block">{workspaceName}</BreadcrumbItem>
+                <BreadcrumbSeparator className="hidden sm:block" />
+                <BreadcrumbItem>
+                  <BreadcrumbPage>{title}</BreadcrumbPage>
+                </BreadcrumbItem>
+              </BreadcrumbList>
+            </Breadcrumb>
+            <Badge variant="outline" className="ml-1">
+              Demo
+            </Badge>
+          </div>
+          {actions}
+        </header>
+        <div className="flex flex-col gap-5 p-4 md:p-6">{children}</div>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }

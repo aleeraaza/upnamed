@@ -1,5 +1,11 @@
 import type { Metadata } from "next";
 import { AppShell } from "@/components/app/app-shell";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { Item, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item";
+import { Separator } from "@/components/ui/separator";
 import { getDemoWorkspace } from "@/lib/demo";
 
 export const metadata: Metadata = {
@@ -7,7 +13,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const IMPACT = { 3: "HIGH", 2: "MED", 1: "LOW" } as const;
+const IMPACT = { 3: "High", 2: "Medium", 1: "Low" } as const;
 const OWNER = { you: "you", developer: "developer", upnamed: "Upnamed" } as const;
 const KIND = {
   listing: "Listings",
@@ -18,89 +24,99 @@ const KIND = {
 
 export default async function FixesPage() {
   const ws = await getDemoWorkspace();
-  const [first, ...rest] = ws.fixes;
+  const [first] = ws.fixes;
 
   return (
-    <AppShell active="fixes" workspaceName={ws.name} fixCount={ws.fixes.length}>
-      <div className="flex flex-col gap-1.5">
-        <p className="m-0 font-mono text-xs tracking-[0.06em] text-muted">
-          {ws.fixes.length} OPEN · RANKED BY IMPACT ÷ EFFORT
+    <AppShell
+      active="fixes"
+      title="Fixes"
+      workspaceName={ws.name}
+      place={ws.place}
+      fixCount={ws.fixes.length}
+    >
+      <div className="flex flex-col gap-1">
+        <h1 className="m-0 text-2xl font-bold tracking-tight">Fixes</h1>
+        <p className="m-0 text-sm text-muted-foreground">
+          {ws.fixes.length} open, ranked by impact against effort.
         </p>
-        <h1 className="m-0 font-display text-[40px] font-extrabold tracking-[-0.03em]">Fixes</h1>
       </div>
 
       {first ? (
         <div className="flex flex-wrap items-start gap-4">
-          <ul className="m-0 min-w-0 flex-[1_1_360px] list-none overflow-hidden rounded-2xl border border-line bg-white p-0">
+          <div className="flex min-w-0 flex-[1_1_340px] flex-col gap-2">
             {ws.fixes.map((f, i) => (
-              <li
+              <Item
                 key={f.key}
-                className={`flex flex-col gap-1.5 px-5 py-[18px] ${i === 0 ? "bg-[#E8EBFF]" : ""} ${
-                  i < ws.fixes.length - 1 ? "border-b border-line-2" : ""
-                }`}
+                variant="outline"
+                className={i === 0 ? "border-primary bg-accent" : "bg-background"}
+                aria-current={i === 0 ? "true" : undefined}
               >
-                <div className="flex justify-between gap-2.5">
-                  <strong className="text-[15px]">{f.title}</strong>
-                  <span
-                    className={`h-fit rounded-[5px] px-[7px] py-[3px] font-mono text-[11px] ${
-                      f.impact === 3
-                        ? "bg-ink text-marker"
-                        : f.impact === 2
-                          ? "bg-line"
-                          : "bg-line-2"
-                    }`}
-                  >
-                    {IMPACT[f.impact]}
-                  </span>
-                </div>
-                <span className="text-[13px] text-muted">
-                  {KIND[f.kind]} · ~{f.effortMinutes} min · {OWNER[f.owner]}
-                </span>
-              </li>
+                <ItemContent className="gap-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <ItemTitle>{f.title}</ItemTitle>
+                    <Badge
+                      variant="secondary"
+                      className={
+                        f.impact === 3 ? "bg-background text-accent-foreground" : undefined
+                      }
+                    >
+                      {IMPACT[f.impact]}
+                    </Badge>
+                  </div>
+                  <ItemDescription className="text-xs">
+                    {KIND[f.kind]} · ~{f.effortMinutes} min · {OWNER[f.owner]}
+                  </ItemDescription>
+                </ItemContent>
+              </Item>
             ))}
-          </ul>
+          </div>
 
-          <article
-            aria-label="Fix detail"
-            className="flex min-w-0 flex-[2_1_480px] flex-col gap-[22px] rounded-2xl border border-line bg-white p-7"
-          >
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="flex flex-col gap-2">
-                <p className="m-0 font-mono text-xs text-muted uppercase">
-                  {KIND[first.kind]} · est. {first.effortMinutes} min · {IMPACT[first.impact]}{" "}
-                  impact
-                </p>
-                <h2 className="m-0 font-display text-[32px] leading-[1.1] font-extrabold tracking-[-0.02em]">
-                  {first.title}
-                </h2>
+          <Card className="min-w-0 flex-[2_1_460px]">
+            <CardHeader className="gap-3">
+              <div className="flex flex-wrap gap-1.5">
+                <Badge className="bg-accent text-accent-foreground">
+                  {IMPACT[first.impact]} impact
+                </Badge>
+                <Badge variant="secondary">{KIND[first.kind]}</Badge>
+                <Badge variant="secondary">~{first.effortMinutes} min</Badge>
               </div>
-              <button
-                type="button"
-                disabled
-                title="Available once accounts open"
-                className="cursor-not-allowed rounded-[10px] border-0 bg-action px-4 py-[11px] text-[15px] font-semibold text-white opacity-60"
-              >
-                Mark as done
-              </button>
-            </div>
-            <section aria-label="Steps" className="flex flex-col gap-3">
-              <h3 className="m-0 text-[17px] font-semibold">Steps</h3>
-              <ol className="m-0 flex flex-col gap-2.5 pl-[22px] text-[15px] leading-[1.55] text-[#1E242D]">
-                {first.steps.map((s) => (
-                  <li key={s}>{s}</li>
-                ))}
-              </ol>
-            </section>
-            {rest.length > 0 ? (
-              <p className="m-0 text-sm text-muted">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <CardTitle className="text-xl font-bold tracking-tight">{first.title}</CardTitle>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-muted-foreground">Opens with accounts</span>
+                  <Button disabled>Mark as done</Button>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-4">
+              <Separator />
+              <div className="flex flex-col gap-2.5">
+                <h2 className="m-0 text-sm font-semibold">Steps</h2>
+                <ol className="m-0 flex flex-col gap-2 pl-5 text-sm leading-relaxed">
+                  {first.steps.map((s) => (
+                    <li key={s}>{s}</li>
+                  ))}
+                </ol>
+              </div>
+              {first.key.startsWith("robots:") ? (
+                <pre className="m-0 rounded-lg border bg-muted p-3.5 font-mono text-[13px]">
+                  {`User-agent: ${first.key.slice("robots:".length)}\nAllow: /`}
+                </pre>
+              ) : null}
+              <p className="m-0 text-xs text-muted-foreground">
                 Showing the top-ranked fix. Opening any fix, and drafts (pages, profile bios,
                 markup), arrive with accounts.
               </p>
-            ) : null}
-          </article>
+            </CardContent>
+          </Card>
         </div>
       ) : (
-        <p className="rounded-2xl border border-line bg-white p-6">No open fixes.</p>
+        <Empty className="border">
+          <EmptyHeader>
+            <EmptyTitle>No open fixes</EmptyTitle>
+            <EmptyDescription>Nice. We’ll add new ones after the next scan.</EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       )}
     </AppShell>
   );

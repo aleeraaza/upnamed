@@ -1,16 +1,22 @@
 "use client";
 
 import type { AuditProgress } from "@upnamed/jobs";
+import { CircleCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
+import { Spinner } from "@/components/ui/spinner";
 
 const ENGINE_LABEL: Record<string, string> = {
-  chatgpt: "CHATGPT",
-  gemini: "GEMINI",
-  perplexity: "PERPLEXITY",
-  claude: "CLAUDE",
-  google_ai_overview: "AI OVERVIEW",
-  google_ai_mode: "AI MODE",
+  chatgpt: "ChatGPT",
+  gemini: "Gemini",
+  perplexity: "Perplexity",
+  claude: "Claude",
+  google_ai_overview: "AI Overviews",
+  google_ai_mode: "AI Mode",
 };
 
 const POLL_MS = 1500;
@@ -33,7 +39,7 @@ export function AuditProgressView({
 }: Props) {
   const router = useRouter();
   const [progress, setProgress] = useState<AuditProgress | null>(initialProgress);
-  const [failed, setFailed] = useState(false);
+  const [offline, setOffline] = useState(false);
 
   useEffect(() => {
     let stop = false;
@@ -43,13 +49,14 @@ export function AuditProgressView({
         if (!res.ok) return;
         const body = (await res.json()) as { status: string; progress: AuditProgress | null };
         if (stop) return;
+        setOffline(false);
         if (body.progress) setProgress(body.progress);
         if (body.status === "done" || body.status === "failed") {
           stop = true;
           router.refresh();
         }
       } catch {
-        setFailed(true);
+        setOffline(true);
       }
     };
     const id = setInterval(tick, POLL_MS);
@@ -62,84 +69,86 @@ export function AuditProgressView({
 
   const done = progress?.done ?? 0;
   const total = progress?.total ?? Math.max(questions.length * 4, 1);
-  const engines = Object.keys(
+  const seenEngines = Object.keys(
     Object.values(progress?.perQuestion ?? {}).reduce((acc, q) => Object.assign(acc, q), {}),
   );
-  const shownEngines = engines.length > 0 ? engines : ["chatgpt", "perplexity"];
-  const perEngineTotal = Math.max(
-    1,
-    Math.round(total / Math.max(1, questions.length * shownEngines.length)),
-  );
+  const engines = seenEngines.length > 0 ? seenEngines : ["chatgpt", "perplexity"];
+  const perEngine = Math.max(1, Math.round(total / Math.max(1, questions.length * engines.length)));
 
   return (
-    <main className="mx-auto flex max-w-[980px] flex-col gap-9 px-8 pt-[72px] pb-24">
-      <div className="flex flex-col gap-3.5">
-        <p className="m-0 font-mono text-[13px] tracking-[0.06em] text-marker uppercase">
+    <main className="mx-auto flex max-w-3xl flex-col gap-7 px-6 py-16 md:py-20">
+      <div className="flex flex-col items-center gap-3 text-center">
+        <Badge
+          variant="outline"
+          className="h-7 gap-2 rounded-full bg-background px-3 text-[13px] font-normal"
+        >
+          <span
+            className="size-2 rounded-full bg-primary motion-safe:animate-pulse"
+            aria-hidden="true"
+          />
           {businessName}
           {place ? ` · ${place}` : ""}
-        </p>
-        <h1 className="m-0 font-display text-[clamp(38px,5vw,60px)] leading-none font-extrabold tracking-[-0.035em]">
+        </Badge>
+        <h1 className="m-0 text-4xl font-bold tracking-[-0.04em] md:text-[44px]">
           Asking the AI about you…
         </h1>
-        <p role="status" aria-live="polite" className="m-0 text-lg text-[#C5CAD3]">
-          {done} of {total} answers in. This takes about a minute; you can keep this tab open.
+        <p role="status" aria-live="polite" className="m-0 text-muted-foreground">
+          {done} of {total} answers in · about a minute in total
         </p>
       </div>
 
-      <div
-        role="progressbar"
-        aria-valuenow={done}
-        aria-valuemin={0}
-        aria-valuemax={total}
-        aria-label="Answers received"
-        className="h-3 overflow-hidden rounded-md bg-[#262D38]"
-      >
-        <div
-          className="h-3 bg-marker transition-[width] duration-500"
-          style={{ width: `${(100 * done) / total}%` }}
-        />
-      </div>
+      <Progress value={(100 * done) / total} aria-label="Answers received" className="h-2" />
 
-      <ul className="m-0 list-none overflow-hidden rounded-[20px] border border-[#262D38] bg-ink-2 p-0">
-        {questions.map((q, i) => {
-          const per = progress?.perQuestion[String(i)] ?? {};
-          return (
-            <li
-              key={q}
-              className={`flex flex-wrap items-center justify-between gap-3 px-[22px] py-[18px] ${
-                i < questions.length - 1 ? "border-b border-[#262D38]" : ""
-              }`}
-            >
-              <span className="text-base">“{q}”</span>
-              <span className="flex gap-2 font-mono text-xs">
-                {shownEngines.map((e) => {
-                  const got = per[e as keyof typeof per] ?? 0;
-                  const complete = got >= perEngineTotal;
-                  return (
-                    <span
-                      key={e}
-                      className={`rounded-md border px-2 py-1 ${
-                        complete
-                          ? "border-up text-up"
-                          : "motion-safe:animate-pulse border-[#3A414D] text-[#9AA2AF]"
-                      }`}
-                    >
-                      {ENGINE_LABEL[e] ?? e.toUpperCase()} {got}/{perEngineTotal}
-                    </span>
-                  );
-                })}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
+      <Card className="gap-0 py-0">
+        <ul className="m-0 list-none p-0">
+          {questions.map((q, i) => {
+            const per = progress?.perQuestion[String(i)] ?? {};
+            const got = engines.map((e) => per[e as keyof typeof per] ?? 0);
+            const complete = got.every((g) => g >= perEngine);
+            const started = got.some((g) => g > 0);
+            return (
+              <li
+                key={q}
+                className={`flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 ${
+                  i < questions.length - 1 ? "border-b" : ""
+                } ${started ? "" : "text-muted-foreground"}`}
+              >
+                <span className="flex items-center gap-2.5 text-[15px]">
+                  {complete ? (
+                    <CircleCheck className="size-4 text-primary" aria-label="Done" />
+                  ) : started ? (
+                    <Spinner className="size-4 text-primary" aria-label="In progress" />
+                  ) : (
+                    <span className="size-4 rounded-full border-2" aria-hidden="true" />
+                  )}
+                  {q}
+                </span>
+                <span className="flex gap-1.5">
+                  {engines.map((e, j) => {
+                    const n = got[j] ?? 0;
+                    return (
+                      <Badge
+                        key={e}
+                        variant="secondary"
+                        className={n >= perEngine ? "bg-success text-success-foreground" : ""}
+                      >
+                        {ENGINE_LABEL[e] ?? e} {n}/{perEngine}
+                      </Badge>
+                    );
+                  })}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </Card>
 
-      {failed ? (
-        <p role="alert" className="m-0 text-sm text-down">
-          Lost connection for a moment. Retrying…
-        </p>
+      {offline ? (
+        <Alert>
+          <AlertDescription>Lost connection for a moment. Retrying…</AlertDescription>
+        </Alert>
       ) : null}
-      <p className="m-0 text-sm text-[#9AA2AF]">
+      <p className="m-0 text-center text-[13px] text-muted-foreground">
         Answers come from official APIs with web search on{place ? `, asked from ${place}` : ""}.
         They can differ a little from the consumer apps.
       </p>

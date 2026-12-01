@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Terms | Upnamed" };
 export default function TermsPage() {
   return (
     <LegalPage title="Terms">
-      <p className="m-0 rounded-[10px] border border-line bg-white p-4">
+      <p className="m-0 rounded-lg border bg-muted p-4 text-foreground">
         [DRAFT: terms of service must be written and reviewed before launch.]
       </p>
       <p className="m-0">

@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Privacy | Upnamed" };
 export default function PrivacyPage() {
   return (
     <LegalPage title="Privacy">
-      <p className="m-0 rounded-[10px] border border-line bg-white p-4">
+      <p className="m-0 rounded-lg border bg-muted p-4 text-foreground">
         [DRAFT: the full privacy policy must be written and reviewed before launch.]
       </p>
       <p className="m-0">What the free audit stores today:</p>

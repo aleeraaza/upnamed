@@ -388,44 +388,20 @@ Retention: `answers.raw` deleted after 90 days; free-audit emails without consen
 
 ---
 
-## 8. Design system (from the approved canvas)
+## 8. Design system (shadcn/ui + theme variables)
 
-**Look:** editorial / data-journalism. Cool paper background, near-black ink, one electric-blue action colour, a marker-yellow highlight used sparingly. Big confident grotesque headings, monospace for data labels.
+**Look:** "Clean Lab" (design canvas page *v2*): white, product-first, Geist + Geist Mono, one indigo accent (#4F46E5), subtle dot grid behind heroes, a real dashboard preview in the hero.
 
-```ts
-// packages/ui/tokens.ts
-export const colors = {
-  paper:   "#F5F6F3", // page background
-  paper2:  "#E9EBE5", // alternate section background
-  card:    "#FFFFFF",
-  ink:     "#0C0F14", // text, dark sections, sidebar
-  ink2:    "#151A22", // dark cards
-  text2:   "#3A414D", // body secondary
-  muted:   "#4A5260", // captions (passes 4.5:1 on paper)
-  line:    "#D9DCD6", // borders
-  line2:   "#ECEEE9", // inner dividers
-  action:  "#2B3FE0", // primary buttons, links, "you" in charts
-  marker:  "#F2E14C", // highlight, HIGH badges on ink
-  up:      "#8FA0FF", // positive on dark
-  down:    "#FF9F5A", // negative on dark
-  downInk: "#B4480C", // negative on light
-};
-export const fonts = {
-  display: "'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif", // 700–800, tracking -0.03em
-  body:    "Inter, ui-sans-serif, system-ui, sans-serif",
-  mono:    "'JetBrains Mono', ui-monospace, monospace",                    // labels, numbers in tables
-};
-export const radius = { sm: 6, md: 10, lg: 16, xl: 20, pill: 999 };
-```
+**Components:** shadcn/ui (style `radix-nova`), all components installed in `apps/web/components/ui`. Pages compose these: Button, Card, Badge, Input, Field, RadioGroup, Checkbox, Tabs, Table, Progress, Accordion, Item, Empty, Alert, Sidebar, Breadcrumb, Tooltip, Sonner…
+
+**Theme:** `apps/web/app/globals.css` holds every token as a shadcn CSS variable in `:root` (light) and `.dark`:
+`--background --foreground --card --primary --secondary --muted --muted-foreground --accent --border --input --ring --chart-1..5 --sidebar-*` plus Upnamed additions `--success/--success-foreground` (named), `--warning/--warning-foreground` (not named) and `--inverse/--inverse-foreground/--inverse-muted` (dark panels). To re-theme, change those values only.
 
 Rules:
-- One primary (blue) button per screen. Secondary = outlined ink.
-- Positive/negative never by red/green alone: blue vs orange, plus a word ("GAINED", "LOST").
-- Charts: "you" is always blue; competitors ink/grey.
-- Minimum touch target 44 px. Text contrast ≥ 4.5:1.
-- Use `next/font` to load the three fonts; map tokens into `tailwind.config` and shadcn CSS variables.
-
----
+- One primary button per screen. Secondary = `outline`.
+- Named/not-named: `bg-success` / `bg-warning` badges, always with text.
+- Charts: "you" is `chart-1`; competitors `chart-2..5`.
+- Text contrast ≥ 4.5:1 (muted-foreground is tuned to 5.5:1 on white).
 
 ## 9. Costs, limits and quality
 

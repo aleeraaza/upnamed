@@ -1,12 +1,21 @@
-/** Upnamed logo: a dark tile with three answer lines, and the lowercase wordmark. */
-export function Wordmark({ inverted = false }: { inverted?: boolean }) {
-  const tile = inverted ? "var(--color-marker)" : "var(--color-ink)";
-  const lines = inverted ? "var(--color-ink)" : "var(--color-marker)";
+import { cn } from "@/lib/utils";
+
+/** Upnamed logo: a rounded tile with a rising line, plus the wordmark. Colours follow the theme. */
+export function Wordmark({ className }: { className?: string }) {
   return (
-    <span className="inline-flex items-center gap-2.5 font-display text-2xl font-extrabold tracking-tight">
-      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
-        <rect x="1" y="1" width="24" height="24" rx="6" fill={tile} />
-        <path d="M7 9h12M7 13h8M7 17h5" stroke={lines} strokeWidth="2.2" strokeLinecap="round" />
+    <span
+      className={cn("inline-flex items-center gap-2 text-lg font-bold tracking-tight", className)}
+    >
+      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" className="shrink-0">
+        <rect width="22" height="22" rx="6" className="fill-foreground" />
+        <path
+          d="M6 13.5 9.5 9l3 3L16 7"
+          strokeWidth="2"
+          fill="none"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="stroke-background"
+        />
       </svg>
       upnamed
     </span>

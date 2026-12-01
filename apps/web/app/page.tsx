@@ -1,7 +1,27 @@
+import { ArrowRight, Check } from "lucide-react";
 import Link from "next/link";
 import { AuditStartForm } from "@/components/site/audit-start-form";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const ENGINES = [
   "ChatGPT",
@@ -12,87 +32,58 @@ const ENGINES = [
   "Google AI Mode",
 ];
 
-const STEPS = [
-  {
-    n: "01 — ASK",
-    title: "The 40 questions your buyers really ask",
-    body: "Built from your industry, city and services: “best DUI lawyer near Midtown”, “vegan running shoes for wide feet”. You can edit every one.",
-  },
-  {
-    n: "02 — MEASURE",
-    title: "Who’s named, in what order, and why",
-    body: "For every answer we record each business mentioned, its position, the reason the AI gave, and the websites it cited to get there.",
-  },
-  {
-    n: "03 — FIX",
-    title: "A ranked list of changes, drafted for you",
-    body: "Missing listings, blocked AI crawlers, pages the AI can’t find, reviews where competitors outnumber you. Each fix comes with the draft.",
-  },
-];
-
 const SOURCES = [
-  { domain: "avvo.com", count: 31, listed: false, width: "92%" },
-  { domain: "justia.com", count: 24, listed: true, width: "71%" },
-  { domain: "reddit.com", count: 17, listed: false, width: "50%" },
-  { domain: "Your website", count: 6, listed: true, width: "18%" },
+  { domain: "avvo.com", answers: 31, listed: false },
+  { domain: "justia.com", answers: 24, listed: true },
+  { domain: "reddit.com", answers: 17, listed: false },
+  { domain: "Your website", answers: 6, listed: true },
 ];
 
 const SEGMENTS = [
   {
-    tag: "LAW FIRMS",
+    id: "law",
+    label: "Law firms",
     title: "One case pays for a year of this.",
-    question: "“best car accident lawyer in Dallas”",
     points: [
       "Avvo, Justia, Martindale and Super Lawyers gaps",
       "Practice-area pages the AI can quote",
-      "Wording kept within bar advertising rules",
+      "Drafts kept within bar advertising rules",
     ],
-    cta: "See the law-firm plan →",
+    question: "best car accident lawyer in Dallas?",
+    answer: [
+      { name: "Benton Crane Injury", why: "large settlements", you: false },
+      { name: "Your firm", why: "bilingual, 24/7 intake", you: true },
+    ],
   },
   {
-    tag: "SHOPIFY BRANDS",
+    id: "shopify",
+    label: "Shopify brands",
     title: "Be the product the AI puts in the cart.",
-    question: "“best running shoes for flat feet under $150”",
     points: [
       "Tracking per product, not just per brand",
       "Product data and reviews the AI can read",
       "Installs from the Shopify App Store",
     ],
-    cta: "See the Shopify plan →",
+    question: "best running shoes for flat feet under $150?",
+    answer: [
+      { name: "Stridewell Arch Pro", why: "firm medial support", you: false },
+      { name: "Your shoe", why: "wide toe box, $130", you: true },
+    ],
   },
   {
-    tag: "AGENCIES · HOME SERVICES",
+    id: "agency",
+    label: "Agencies",
     title: "A new service to sell, under your name.",
-    question: "“emergency AC repair near Phoenix”",
     points: [
       "White-label reports on your own domain",
       "Prospect audits that win new clients",
       "One login for every client",
     ],
-    cta: "See agency pricing →",
-  },
-];
-
-const FIXES = [
-  {
-    level: "HIGH",
-    title: "Claim and complete your Avvo profile",
-    detail: "Cited in 31 answers. All 3 competitors are listed. About 30 min.",
-  },
-  {
-    level: "HIGH",
-    title: "Unblock GPTBot and PerplexityBot in robots.txt",
-    detail: "Two engines can’t read your site. 5 min for your developer.",
-  },
-  {
-    level: "MED",
-    title: "Add an H-1B page with fees and timelines",
-    detail: "Competitors are quoted from theirs. Draft ready.",
-  },
-  {
-    level: "MED",
-    title: "Add LegalService markup to your homepage",
-    detail: "Code snippet ready to paste.",
+    question: "emergency AC repair near Phoenix?",
+    answer: [
+      { name: "Desert Breeze Cooling", why: "24/7, upfront pricing", you: false },
+      { name: "Your client", why: "same-day visits", you: true },
+    ],
   },
 ];
 
@@ -100,31 +91,24 @@ const PLANS = [
   {
     name: "Shopify",
     price: "$49",
-    points: ["30 questions, weekly", "Up to 10 products", "Fix list"],
-    cta: "Start with a free audit",
-    featured: false,
+    points: ["30 questions weekly", "Up to 10 products", "Fix list"],
   },
   {
     name: "Report",
     price: "$199",
-    points: ["40 questions, weekly", "Monthly deep scan", "Fix list with drafts"],
-    cta: "Start with a free audit",
-    featured: false,
+    points: ["40 questions weekly", "Monthly deep scan", "Fixes with drafts"],
   },
   {
     name: "Done-for-you",
-    tag: "LAW FIRMS",
+    tag: "Law firms",
     price: "$399",
-    points: ["Everything in Report", "We make the fixes", "Monthly call and pages written"],
-    cta: "Start with a free audit",
+    points: ["Everything in Report", "We make the fixes", "Monthly call"],
     featured: true,
   },
   {
     name: "Agency",
     price: "$299",
-    points: ["10 clients included", "White-label, your domain", "Prospect audits"],
-    cta: "Start with a free audit",
-    featured: false,
+    points: ["10 clients", "White-label reports", "Prospect audits"],
   },
 ];
 
@@ -135,11 +119,11 @@ const FAQ = [
   },
   {
     q: "How do you collect the answers?",
-    a: "Through each provider’s official API with web search switched on, asked from your city. We show the exact settings on every report.",
+    a: "Through each provider’s official API with web search switched on, asked from your city. Every report shows the exact settings.",
   },
   {
     q: "I already pay an SEO agency. Is this different?",
-    a: "Rankings on Google and being named by an AI overlap but aren’t the same. Many agencies use Upnamed to report on it. Invite yours.",
+    a: "Ranking on Google and being named by an AI overlap but aren’t the same. Many agencies use Upnamed to report on it. Invite yours.",
   },
   {
     q: "Do I need a developer?",
@@ -147,8 +131,83 @@ const FAQ = [
   },
 ];
 
-const h2 = "m-0 font-display font-extrabold tracking-[-0.03em] text-balance";
-const mono = "font-mono";
+function Eyebrow({ children }: { children: string }) {
+  return <p className="m-0 text-sm font-semibold text-primary">{children}</p>;
+}
+
+function DashboardPreview() {
+  const bars = [28, 32, 36, 44, 56, 66, 78, 86];
+  const kpis = [
+    { label: "Visibility score", value: "41", note: "▲ 9 this month", up: true },
+    { label: "Mention rate", value: "34%", note: "▲ 19 pts", up: true },
+    { label: "Avg. position", value: "2.4", note: "was 3.1", up: false },
+    { label: "Share of voice", value: "18%", note: "leader 41%", up: false },
+  ];
+  return (
+    <figure
+      aria-label="Product preview: the Upnamed dashboard with sample data"
+      className="m-0 w-full max-w-5xl overflow-hidden rounded-2xl border bg-muted text-left shadow-[0_40px_100px_-40px_rgba(24,24,27,0.3)]"
+    >
+      <div className="flex items-center gap-1.5 border-b bg-background px-3.5 py-3">
+        {[0, 1, 2].map((i) => (
+          <span key={i} className="size-2.5 rounded-full bg-border" />
+        ))}
+        <span className="ml-3 font-mono text-xs text-muted-foreground">
+          app.upnamed.com / sandoval-law
+        </span>
+      </div>
+      <div className="grid md:grid-cols-[200px_1fr]">
+        <div className="hidden flex-col gap-0.5 border-r bg-background p-3.5 text-[13px] text-muted-foreground md:flex">
+          <span className="px-2.5 py-1.5 text-[11px]">SANDOVAL LAW</span>
+          <span className="rounded-md bg-secondary px-2.5 py-1.5 font-medium text-foreground">
+            Overview
+          </span>
+          <span className="px-2.5 py-1.5">Questions</span>
+          <span className="px-2.5 py-1.5">Competitors</span>
+          <span className="px-2.5 py-1.5">Sources</span>
+          <span className="flex justify-between px-2.5 py-1.5">
+            Fixes
+            <Badge variant="secondary" className="bg-accent text-accent-foreground">
+              7
+            </Badge>
+          </span>
+        </div>
+        <div className="grid grid-cols-2 gap-3 p-4 lg:grid-cols-4">
+          {kpis.map((k) => (
+            <Card key={k.label} size="sm" className="gap-1 px-3.5">
+              <span className="text-xs text-muted-foreground">{k.label}</span>
+              <span className="text-3xl font-semibold tracking-tight">{k.value}</span>
+              <span className={`text-xs ${k.up ? "text-primary" : "text-muted-foreground"}`}>
+                {k.note}
+              </span>
+            </Card>
+          ))}
+          <Card size="sm" className="col-span-2 gap-3 px-3.5 lg:col-span-3">
+            <span className="text-[13px] font-medium">Mention rate, weekly</span>
+            <div className="flex h-28 items-end gap-2.5" aria-hidden="true">
+              {bars.map((h, i) => (
+                <div
+                  key={h}
+                  className="flex-1 rounded-sm bg-primary"
+                  style={{ height: `${h}%`, opacity: 0.25 + (0.75 * i) / (bars.length - 1) }}
+                />
+              ))}
+            </div>
+          </Card>
+          <Card size="sm" className="col-span-2 gap-2 px-3.5 text-[13px] lg:col-span-1">
+            <span className="font-medium">This week</span>
+            <span className="flex items-center gap-1.5">
+              <Badge className="bg-success text-success-foreground">Gained</Badge> Perplexity · H-1B
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Badge className="bg-warning text-warning-foreground">Lost</Badge> Gemini · asylum
+            </span>
+          </Card>
+        </div>
+      </div>
+    </figure>
+  );
+}
 
 export default function Home() {
   return (
@@ -156,318 +215,347 @@ export default function Home() {
       <SiteHeader />
       <main>
         {/* Hero */}
-        <section className="mx-auto grid max-w-[1240px] grid-cols-[repeat(auto-fit,minmax(min(480px,100%),1fr))] items-center gap-16 px-8 pt-[88px] pb-[72px]">
-          <div className="flex flex-col gap-7">
-            <p className={`${mono} m-0 text-[13px] tracking-[0.08em] text-muted uppercase`}>
-              AI search visibility · tracked weekly
-            </p>
-            <h1 className="m-0 font-display text-[clamp(44px,6vw,84px)] leading-[0.98] font-extrabold tracking-[-0.035em] text-balance">
-              ChatGPT just recommended three firms.{" "}
-              <span className="marker">You weren’t one of them.</span>
+        <section className="relative overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="bg-dot-grid absolute inset-0 [mask-image:linear-gradient(180deg,black,transparent_60%)]"
+          />
+          <div className="relative mx-auto flex max-w-6xl flex-col items-center gap-6 px-6 pt-20 text-center md:pt-24">
+            <Badge
+              variant="outline"
+              asChild
+              className="h-7 gap-2 rounded-full bg-background px-3 text-[13px] font-normal"
+            >
+              <Link href="/#who">
+                <span className="font-semibold text-primary">New</span>
+                Built for law firms, Shopify brands and agencies
+                <ArrowRight />
+              </Link>
+            </Badge>
+            <h1 className="m-0 max-w-5xl text-[clamp(44px,6.4vw,80px)] leading-none font-bold tracking-[-0.045em] text-balance">
+              See who AI recommends.{" "}
+              <span className="text-muted-foreground">Then make it you.</span>
             </h1>
-            <p className="m-0 max-w-[560px] text-[19px] leading-[1.55] text-text-2 text-pretty">
+            <p className="m-0 max-w-xl text-lg leading-relaxed text-muted-foreground">
               Upnamed asks ChatGPT, Gemini, Perplexity, Claude and Google AI the questions your
-              customers ask, every week. Then it shows who gets named instead of you, which sources
-              the AI trusted, and the exact fixes that change the answer.
+              customers ask, every week. You get who was named, the sources the AI trusted, and a
+              ranked list of fixes.
             </p>
             <AuditStartForm id="hero-biz" />
-            <p className="m-0 text-sm text-muted">
-              60 seconds. No card. 5 questions on 2 engines, free.
+            <p className="m-0 text-[13px] text-muted-foreground">
+              Free · about 60 seconds · no card
             </p>
-          </div>
-
-          <figure className="m-0" aria-label="Example of an AI answer that leaves out the business">
-            <div className="overflow-hidden rounded-[20px] border border-line bg-white shadow-[0_30px_60px_-30px_rgba(12,15,20,0.35)]">
-              <div
-                className={`${mono} flex items-center justify-between gap-3 border-b border-line-2 px-5 py-3.5 text-xs text-muted`}
-              >
-                <span>Run 7 of 20 · ChatGPT · web search on</span>
-                <span>Houston, TX</span>
-              </div>
-              <div className="flex flex-col gap-[18px] px-6 pt-6 pb-2">
-                <div className="max-w-[80%] self-end rounded-[16px_16px_4px_16px] bg-ink px-4 py-3 text-[15px] leading-[1.45] text-white">
-                  Who’s the best immigration lawyer in Houston for a work visa?
-                </div>
-                <div className="flex flex-col gap-3 text-[15px] leading-[1.55] text-[#1E242D]">
-                  <p className="m-0">
-                    Here are three firms in Houston with strong reviews for employment-based visas:
-                  </p>
-                  <ol className="m-0 flex list-decimal flex-col gap-2 pl-[22px]">
-                    <li>
-                      <strong>Alvarez &amp; Reyes Immigration</strong> — H-1B and L-1 focus, 4.9 on
-                      Avvo.
-                    </li>
-                    <li>
-                      <strong>Harbor Point Law Group</strong> — frequently cited for fast filings.
-                    </li>
-                    <li>
-                      <strong>Calloway Visa Partners</strong> — free first consultation.
-                    </li>
-                  </ol>
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    {["avvo.com", "reddit.com/r/houston", "justia.com"].map((s) => (
-                      <span
-                        key={s}
-                        className={`${mono} rounded-full border border-line px-2.5 py-1 text-xs text-muted`}
-                      >
-                        {s}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </div>
-              <div className="mx-6 mt-4 mb-6 flex flex-wrap items-center justify-between gap-4 rounded-[14px] bg-ink px-[18px] py-4 text-white">
-                <div className="flex flex-col gap-0.5">
-                  <span className={`${mono} text-xs text-[#B8BEC9]`}>Sandoval Law (you)</span>
-                  <span className="font-display text-[22px] font-bold">
-                    Named in 3 of 20 answers
-                  </span>
-                </div>
-                <span className="text-sm font-semibold text-marker">3 fixes found →</span>
-              </div>
+            <div className="mt-8 flex w-full justify-center">
+              <DashboardPreview />
             </div>
-            <figcaption className="mt-3 text-[13px] text-muted">
-              Illustration. Firm names are fictional.
-            </figcaption>
-          </figure>
+          </div>
         </section>
 
         {/* Engines */}
-        <section aria-label="Engines we check" className="border-y border-line">
-          <div
-            className={`${mono} mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-x-9 gap-y-[18px] px-8 py-[22px] text-sm text-text-2`}
-          >
-            <span className="text-muted">WE ASK</span>
+        <section
+          aria-label="Engines we check"
+          className="mx-auto flex max-w-6xl flex-col items-center gap-4 px-6 pt-14 pb-6"
+        >
+          <p className="m-0 text-[13px] text-muted-foreground">
+            We ask the engines your customers use
+          </p>
+          <div className="flex flex-wrap justify-center gap-x-10 gap-y-3 text-lg font-semibold text-muted-foreground">
             {ENGINES.map((e) => (
               <span key={e}>{e}</span>
             ))}
           </div>
         </section>
 
-        {/* How */}
-        <section id="how" className="mx-auto flex max-w-[1240px] flex-col gap-14 px-8 pt-28 pb-24">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <h2 className={`${h2} max-w-[720px] text-[clamp(36px,4.4vw,60px)] leading-[1.02]`}>
-              Not a score. A record of what the AI actually said.
+        {/* How it works */}
+        <section
+          id="how"
+          className="mx-auto flex max-w-6xl scroll-mt-20 flex-col gap-10 px-6 py-24"
+        >
+          <div className="flex max-w-2xl flex-col gap-3">
+            <Eyebrow>HOW IT WORKS</Eyebrow>
+            <h2 className="m-0 text-4xl font-bold tracking-tight md:text-[44px] md:leading-[1.05]">
+              A record of what AI actually said. Not a guess.
             </h2>
-            <p className="m-0 max-w-[380px] text-[17px] leading-[1.55] text-text-2">
-              AI answers change from one ask to the next, so we never report a single yes or no.
-              Every question is asked several times on every engine.
+            <p className="m-0 text-[17px] leading-relaxed text-muted-foreground">
+              AI answers change from one ask to the next, so every question is asked several times
+              on every engine.
             </p>
           </div>
-          <ol className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] border-t-2 border-ink p-0">
-            {STEPS.map((s) => (
-              <li key={s.n} className="flex flex-col gap-3.5 pt-7 pr-7 pb-2">
-                <span className={`${mono} text-sm text-action`}>{s.n}</span>
-                <h3 className="m-0 font-display text-[28px] font-bold tracking-[-0.02em]">
-                  {s.title}
-                </h3>
-                <p className="m-0 text-base leading-relaxed text-text-2">{s.body}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        {/* Sources band */}
-        <section aria-label="Sources behind the answer" className="bg-ink text-white">
-          <div className="mx-auto grid max-w-[1240px] grid-cols-[repeat(auto-fit,minmax(min(440px,100%),1fr))] items-center gap-16 px-8 py-[104px]">
-            <div className="flex flex-col gap-[22px]">
-              <p className={`${mono} m-0 text-[13px] tracking-[0.08em] text-marker`}>
-                THE PART EVERYONE MISSES
-              </p>
-              <h2 className={`${h2} text-[clamp(34px,4vw,54px)] leading-[1.04]`}>
-                The AI didn’t pick your competitor. It read about them somewhere.
-              </h2>
-              <p className="m-0 max-w-[520px] text-[17px] leading-relaxed text-[#C5CAD3]">
-                Upnamed lists every website the engines cited for your questions, and marks the ones
-                where your competitors appear and you don’t. That gap is usually the fastest win.
-              </p>
-            </div>
-            <div
-              role="img"
-              aria-label="Sample chart: cited sources, with whether you are listed on each"
-              className="flex flex-col gap-[18px] rounded-[20px] border border-[#262D38] bg-ink-2 p-7"
-            >
-              <div className={`${mono} flex justify-between text-xs text-[#9AA2AF]`}>
-                <span>CITED SOURCE</span>
-                <span>CITATIONS · YOU LISTED?</span>
-              </div>
-              {SOURCES.map((s) => (
-                <div key={s.domain} className="flex flex-col gap-1.5">
-                  <div className="flex justify-between text-[15px]">
-                    <span>{s.domain}</span>
-                    <span className={`${mono} ${s.listed ? "text-up" : "text-down"}`}>
-                      {s.count} · {s.listed ? "yes" : "no"}
-                    </span>
-                  </div>
-                  <div className="h-2 rounded bg-[#262D38]">
-                    <div
-                      className={`h-2 rounded ${s.listed ? "bg-up" : "bg-down"}`}
-                      style={{ width: s.width }}
-                    />
-                  </div>
+          <div className="grid gap-4 md:grid-cols-3">
+            <Card>
+              <CardHeader>
+                <span className="mb-2 flex size-9 items-center justify-center rounded-lg bg-accent font-semibold text-accent-foreground">
+                  1
+                </span>
+                <CardTitle className="text-xl font-semibold">Ask the real questions</CardTitle>
+                <CardDescription className="text-[15px]">
+                  40 buyer questions built from your industry, city and services. Edit any of them.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="flex flex-col gap-1.5 rounded-lg border bg-muted p-3 font-mono text-xs text-muted-foreground">
+                  <span>best H-1B lawyer in Houston</span>
+                  <span>vegan running shoes for wide feet</span>
+                  <span>emergency AC repair near Phoenix</span>
                 </div>
-              ))}
-              <p className="m-0 text-[13px] text-[#9AA2AF]">Sample data for illustration.</p>
-            </div>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <span className="mb-2 flex size-9 items-center justify-center rounded-lg bg-accent font-semibold text-accent-foreground">
+                  2
+                </span>
+                <CardTitle className="text-xl font-semibold">Measure who gets named</CardTitle>
+                <CardDescription className="text-[15px]">
+                  Every business mentioned, its position, the reason given, and the sites cited.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="flex flex-col gap-2 text-[13px]">
+                <div className="flex justify-between">
+                  <span>Alvarez &amp; Reyes</span>
+                  <span className="text-muted-foreground">41%</span>
+                </div>
+                <Progress
+                  value={41}
+                  className="h-1.5 [&>*]:bg-chart-2"
+                  aria-label="Alvarez and Reyes share"
+                />
+                <div className="flex justify-between font-semibold">
+                  <span>You</span>
+                  <span>18%</span>
+                </div>
+                <Progress value={18} className="h-1.5" aria-label="Your share" />
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <span className="mb-2 flex size-9 items-center justify-center rounded-lg bg-accent font-semibold text-accent-foreground">
+                  3
+                </span>
+                <CardTitle className="text-xl font-semibold">Fix what the AI relies on</CardTitle>
+                <CardDescription className="text-[15px]">
+                  A ranked to-do list: listings, crawlers, pages, reviews. Each with steps and a
+                  draft.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="flex flex-col gap-1.5 text-[13px]">
+                {["Claim your Avvo profile", "Unblock GPTBot"].map((f) => (
+                  <div
+                    key={f}
+                    className="flex items-center justify-between rounded-md border px-2.5 py-2"
+                  >
+                    <span>{f}</span>
+                    <Badge className="bg-accent text-accent-foreground">High</Badge>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
           </div>
         </section>
 
-        {/* Who */}
-        <section id="who" className="mx-auto flex max-w-[1240px] flex-col gap-12 px-8 py-28">
-          <h2 className={`${h2} max-w-[820px] text-[clamp(36px,4.4vw,60px)] leading-[1.02]`}>
-            Built for three kinds of business. Tuned for each.
-          </h2>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(340px,100%),1fr))] gap-5">
-            {SEGMENTS.map((s) => (
-              <article
-                key={s.tag}
-                className="flex flex-col gap-[18px] rounded-[20px] border border-line bg-white p-8"
-              >
-                <p className={`${mono} m-0 text-[13px] text-action`}>{s.tag}</p>
-                <h3 className="m-0 font-display text-[30px] leading-[1.1] font-bold tracking-[-0.02em]">
-                  {s.title}
-                </h3>
-                <p
-                  className={`${mono} m-0 rounded-[10px] bg-paper px-3.5 py-3 text-[15px] text-muted`}
-                >
-                  {s.question}
-                </p>
-                <ul className="m-0 flex flex-col gap-2 pl-5 text-base leading-normal text-text-2">
-                  {s.points.map((p) => (
-                    <li key={p}>{p}</li>
-                  ))}
-                </ul>
-                <Link href="/#pricing" className="mt-auto py-2.5 text-base font-semibold">
-                  {s.cta}
-                </Link>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        {/* Fix list preview */}
-        <section aria-label="Fix list" className="bg-paper-2">
-          <div className="mx-auto grid max-w-[1240px] grid-cols-[repeat(auto-fit,minmax(min(440px,100%),1fr))] items-center gap-14 px-8 py-[104px]">
-            <div className="flex flex-col gap-5">
-              <h2 className={`${h2} text-[clamp(34px,4vw,54px)] leading-[1.04]`}>
-                Monday morning, you get a to-do list.
+        {/* Sources */}
+        <section aria-label="Sources" className="border-y bg-muted">
+          <div className="mx-auto grid max-w-6xl items-center gap-14 px-6 py-24 lg:grid-cols-2">
+            <div className="flex flex-col gap-3.5">
+              <Eyebrow>THE PART EVERYONE MISSES</Eyebrow>
+              <h2 className="m-0 text-4xl leading-[1.08] font-bold tracking-tight">
+                AI didn’t pick your competitor. It read about them somewhere.
               </h2>
-              <p className="m-0 max-w-[500px] text-[17px] leading-relaxed text-text-2">
-                Ranked by how much each fix should move your numbers against how long it takes. Do
-                it yourself, hand it to your developer, or let us do it on the Done-for-you plan.
+              <p className="m-0 text-[17px] leading-relaxed text-muted-foreground">
+                See every site the engines cited, and where competitors are listed and you aren’t.
+                That gap is usually the fastest win.
               </p>
             </div>
-            <ul className="m-0 list-none overflow-hidden rounded-[20px] border border-line bg-white p-0">
-              {FIXES.map((f, i) => (
-                <li
-                  key={f.title}
-                  className={`flex items-start gap-4 px-6 py-5 ${i < FIXES.length - 1 ? "border-b border-line-2" : ""}`}
-                >
-                  <span
-                    className={`${mono} rounded-md px-2 py-1 text-xs ${
-                      f.level === "HIGH" ? "bg-ink text-marker" : "bg-line text-ink"
-                    }`}
-                  >
-                    {f.level}
-                  </span>
-                  <div className="flex flex-col gap-1">
-                    <strong className="text-base">{f.title}</strong>
-                    <span className="text-sm text-muted">{f.detail}</span>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <Card className="py-0">
+              <Table aria-label="Sample: cited sources and whether you are listed">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="pl-5">Cited source</TableHead>
+                    <TableHead>Answers</TableHead>
+                    <TableHead className="pr-5">You listed</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {SOURCES.map((s) => (
+                    <TableRow key={s.domain}>
+                      <TableCell className="py-3.5 pl-5">{s.domain}</TableCell>
+                      <TableCell>{s.answers}</TableCell>
+                      <TableCell className="pr-5">
+                        <Badge
+                          className={
+                            s.listed
+                              ? "bg-success text-success-foreground"
+                              : "bg-warning text-warning-foreground"
+                          }
+                        >
+                          {s.listed ? "Yes" : "No"}
+                        </Badge>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </Card>
           </div>
+        </section>
+
+        {/* Who it's for */}
+        <section id="who" className="mx-auto flex max-w-6xl scroll-mt-20 flex-col gap-8 px-6 py-24">
+          <div className="flex max-w-2xl flex-col gap-3">
+            <Eyebrow>WHO IT’S FOR</Eyebrow>
+            <h2 className="m-0 text-4xl font-bold tracking-tight md:text-[44px] md:leading-[1.05]">
+              One engine. Tuned for three kinds of business.
+            </h2>
+          </div>
+          <Tabs defaultValue="law" className="gap-6">
+            <TabsList>
+              {SEGMENTS.map((s) => (
+                <TabsTrigger key={s.id} value={s.id}>
+                  {s.label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+            {SEGMENTS.map((s) => (
+              <TabsContent key={s.id} value={s.id}>
+                <Card className="p-8 md:p-9">
+                  <div className="grid items-center gap-8 lg:grid-cols-2">
+                    <div className="flex flex-col gap-4">
+                      <h3 className="m-0 text-3xl font-bold tracking-tight">{s.title}</h3>
+                      <ul className="m-0 flex list-none flex-col gap-2.5 p-0 text-[15px]">
+                        {s.points.map((p) => (
+                          <li key={p} className="flex gap-2">
+                            <Check
+                              className="mt-0.5 size-4 shrink-0 text-primary"
+                              aria-hidden="true"
+                            />
+                            {p}
+                          </li>
+                        ))}
+                      </ul>
+                      <Button variant="link" asChild className="h-auto self-start p-0 text-[15px]">
+                        <Link href="/#pricing">
+                          See the plan <ArrowRight />
+                        </Link>
+                      </Button>
+                    </div>
+                    <div className="flex flex-col gap-3 rounded-xl border bg-muted p-4">
+                      <span className="self-end rounded-[12px_12px_3px_12px] bg-foreground px-3 py-2 text-sm text-background">
+                        {s.question}
+                      </span>
+                      <ol className="m-0 flex flex-col gap-1 pl-5 text-sm leading-relaxed">
+                        {s.answer.map((a) => (
+                          <li key={a.name}>
+                            <strong
+                              className={
+                                a.you ? "rounded bg-accent px-1.5 text-accent-foreground" : ""
+                              }
+                            >
+                              {a.name}
+                            </strong>{" "}
+                            — {a.why}
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  </div>
+                </Card>
+              </TabsContent>
+            ))}
+          </Tabs>
         </section>
 
         {/* Pricing */}
-        <section id="pricing" className="mx-auto flex max-w-[1240px] flex-col gap-12 px-8 py-28">
-          <div className="flex max-w-[760px] flex-col gap-3.5">
-            <h2 className={`${h2} text-[clamp(36px,4.4vw,60px)] leading-[1.02]`}>Plain pricing.</h2>
-            <p className="m-0 text-[17px] leading-relaxed text-text-2">
-              Monthly, cancel any time. Every plan includes all six engines. Paid plans open soon:
-              start with the free audit today.
-            </p>
-          </div>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(260px,100%),1fr))] gap-4">
-            {PLANS.map((p) => (
-              <article
-                key={p.name}
-                className={`flex flex-col gap-4 rounded-[20px] p-7 ${
-                  p.featured
-                    ? "border-2 border-ink bg-ink text-white"
-                    : "border border-line bg-white"
-                }`}
-              >
-                <h3 className="m-0 flex items-center justify-between gap-2 text-lg">
-                  {p.name}
-                  {p.tag ? (
-                    <span className={`${mono} rounded-md bg-marker px-2 py-1 text-[11px] text-ink`}>
-                      {p.tag}
-                    </span>
-                  ) : null}
-                </h3>
-                <p className="m-0 font-display text-5xl font-extrabold tracking-[-0.03em]">
-                  {p.price}
-                  <span
-                    className={`text-base font-medium ${p.featured ? "text-[#B8BEC9]" : "text-muted"}`}
-                  >
-                    /mo
-                  </span>
-                </p>
-                <ul
-                  className={`m-0 flex flex-col gap-2 pl-5 text-[15px] ${p.featured ? "text-[#D5D9E0]" : "text-text-2"}`}
-                >
-                  {p.points.map((pt) => (
-                    <li key={pt}>{pt}</li>
-                  ))}
-                </ul>
-                <Link
-                  href="/audit"
-                  className={`mt-auto rounded-full p-3 text-center font-semibold no-underline ${
+        <section id="pricing" className="scroll-mt-20 border-t bg-muted">
+          <div className="mx-auto flex max-w-6xl flex-col gap-9 px-6 py-24">
+            <div className="flex flex-col items-center gap-3 text-center">
+              <Eyebrow>PRICING</Eyebrow>
+              <h2 className="m-0 text-4xl font-bold tracking-tight md:text-[44px]">
+                Plain pricing. All six engines.
+              </h2>
+              <p className="m-0 text-muted-foreground">
+                Monthly, cancel any time. Paid plans open soon; start with the free audit.
+              </p>
+            </div>
+            <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+              {PLANS.map((p) => (
+                <Card
+                  key={p.name}
+                  className={
                     p.featured
-                      ? "bg-white text-ink hover:text-ink"
-                      : "border border-ink hover:bg-ink hover:text-white"
-                  }`}
+                      ? "ring-2 ring-primary shadow-[0_20px_50px_-30px_var(--primary)]"
+                      : ""
+                  }
                 >
-                  {p.cta}
-                </Link>
-              </article>
-            ))}
+                  <CardHeader>
+                    <CardTitle className="flex items-center justify-between text-[15px] font-semibold">
+                      {p.name}
+                      {p.tag ? (
+                        <Badge className="bg-accent text-accent-foreground">{p.tag}</Badge>
+                      ) : null}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="flex flex-1 flex-col gap-4">
+                    <p className="m-0 text-4xl font-bold tracking-tight">
+                      {p.price}
+                      <span className="text-sm font-normal text-muted-foreground">/mo</span>
+                    </p>
+                    <ul className="m-0 flex list-none flex-col gap-2 p-0 text-sm">
+                      {p.points.map((pt) => (
+                        <li key={pt} className="flex gap-2">
+                          <Check
+                            className="mt-0.5 size-4 shrink-0 text-primary"
+                            aria-hidden="true"
+                          />
+                          {pt}
+                        </li>
+                      ))}
+                    </ul>
+                    <Button
+                      asChild
+                      variant={p.featured ? "default" : "outline"}
+                      size="lg"
+                      className="mt-auto"
+                    >
+                      <Link href="/audit">Start with a free audit</Link>
+                    </Button>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
           </div>
         </section>
 
         {/* FAQ */}
-        <section aria-label="Questions" className="border-t border-line">
-          <div className="mx-auto grid max-w-[1240px] grid-cols-[repeat(auto-fit,minmax(min(360px,100%),1fr))] gap-12 px-8 py-24">
-            <h2 className={`${h2} text-[clamp(32px,3.6vw,48px)] leading-[1.04]`}>
-              Straight answers.
-            </h2>
-            <div className="flex flex-col">
-              {FAQ.map((f, i) => (
-                <details
-                  key={f.q}
-                  open={i === 0}
-                  className={`border-t border-[#C9CDC6] py-[22px] ${i === FAQ.length - 1 ? "border-b" : ""}`}
-                >
-                  <summary className="cursor-pointer text-[19px] font-semibold">{f.q}</summary>
-                  <p className="mt-3.5 mb-0 text-base leading-relaxed text-text-2">{f.a}</p>
-                </details>
-              ))}
-            </div>
-          </div>
+        <section id="faq" className="mx-auto flex max-w-3xl scroll-mt-20 flex-col gap-6 px-6 py-24">
+          <h2 className="m-0 text-center text-4xl font-bold tracking-tight">Questions</h2>
+          <Accordion type="single" collapsible defaultValue="q0" className="border-t">
+            {FAQ.map((f, i) => (
+              <AccordionItem key={f.q} value={`q${i}`}>
+                <AccordionTrigger className="text-base">{f.q}</AccordionTrigger>
+                <AccordionContent className="text-[15px] leading-relaxed text-muted-foreground">
+                  {f.a}
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
         </section>
 
         {/* Final CTA */}
-        <section aria-label="Run your audit" className="bg-action text-white">
-          <div className="mx-auto flex max-w-[1240px] flex-col items-start gap-7 px-8 py-[104px]">
-            <h2
-              className={`${h2} max-w-[900px] text-[clamp(40px,5.4vw,76px)] leading-[0.98] tracking-[-0.035em]`}
-            >
-              Find out what the AI says about you. Before your customers do.
+        <section aria-label="Run your audit" className="mx-auto mb-24 max-w-6xl px-6">
+          <div className="relative flex flex-col items-center gap-4 overflow-hidden rounded-3xl bg-inverse px-8 py-16 text-center text-inverse-foreground">
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-[radial-gradient(color-mix(in_oklch,var(--inverse-foreground),transparent_85%)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]"
+            />
+            <h2 className="relative m-0 text-4xl font-bold tracking-tight md:text-[44px]">
+              Find out what AI says about you.
             </h2>
-            <AuditStartForm id="cta-biz" tone="onBlue" />
+            <p className="relative m-0 text-[17px] text-inverse-muted">
+              Before your customers do. Free, about 60 seconds.
+            </p>
+            <Button asChild size="lg" variant="secondary" className="relative h-11 px-5">
+              <Link href="/audit">Run your free audit</Link>
+            </Button>
           </div>
         </section>
       </main>

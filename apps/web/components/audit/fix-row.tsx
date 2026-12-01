@@ -1,28 +1,37 @@
 import type { Fix } from "@upnamed/core";
+import { Badge } from "@/components/ui/badge";
+import { Item, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item";
 
-const IMPACT: Record<Fix["impact"], string> = { 3: "HIGH", 2: "MED", 1: "LOW" };
+const IMPACT: Record<Fix["impact"], string> = {
+  3: "High impact",
+  2: "Medium impact",
+  1: "Low impact",
+};
+const OWNER: Record<Fix["owner"], string> = {
+  you: "you",
+  developer: "developer",
+  upnamed: "Upnamed",
+};
 
-/** One fix in a list. Shared by the audit result and the unlocked list. */
-export function FixRow({ fix, index, last }: { fix: Fix; index: number; last: boolean }) {
-  const high = fix.impact === 3;
+/** One fix in a list, shared by the audit result and the unlocked list. */
+export function FixRow({ fix }: { fix: Fix }) {
   return (
-    <li className={`flex gap-4 px-6 py-5 ${last ? "" : "border-b border-line-2"}`}>
-      <span
-        className={`h-fit rounded-md px-2 py-1 font-mono text-xs ${high ? "bg-ink text-marker" : "bg-line text-ink"}`}
-        title={`Impact: ${IMPACT[fix.impact]}`}
-      >
-        {index}
-      </span>
-      <div className="flex flex-col gap-1">
-        <strong className="text-base">
-          {fix.title} <span className="sr-only">({IMPACT[fix.impact]} impact)</span>
-        </strong>
-        <span className="text-sm text-muted">{fix.steps[0]}</span>
-        <span className="font-mono text-xs text-muted">
-          {IMPACT[fix.impact]} IMPACT · ~{fix.effortMinutes} MIN ·{" "}
-          {fix.owner === "you" ? "YOU" : fix.owner.toUpperCase()}
+    <Item variant="outline" className="items-start bg-background">
+      <ItemContent className="gap-1.5">
+        <div className="flex items-start justify-between gap-2">
+          <ItemTitle className="text-[15px]">{fix.title}</ItemTitle>
+          <Badge
+            variant="secondary"
+            className={fix.impact === 3 ? "bg-accent text-accent-foreground" : undefined}
+          >
+            {IMPACT[fix.impact]}
+          </Badge>
+        </div>
+        <ItemDescription className="line-clamp-none text-sm">{fix.steps[0]}</ItemDescription>
+        <span className="text-xs text-muted-foreground">
+          ~{fix.effortMinutes} min · {OWNER[fix.owner]}
         </span>
-      </div>
-    </li>
+      </ItemContent>
+    </Item>
   );
 }

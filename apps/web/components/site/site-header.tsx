@@ -1,52 +1,78 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
+import { Button } from "@/components/ui/button";
 import { Wordmark } from "@/components/wordmark";
 
 const NAV = [
   { href: "/#how", label: "How it works" },
-  { href: "/#who", label: "Law firms" },
-  { href: "/#who", label: "Shopify brands" },
-  { href: "/#who", label: "Agencies" },
+  { href: "/#who", label: "Who it’s for" },
   { href: "/#pricing", label: "Pricing" },
+  { href: "/#faq", label: "FAQ" },
 ];
 
-/** Marketing header. `step` swaps the nav for a step label (audit flow). */
-export function SiteHeader({ step, dark = false }: { step?: string; dark?: boolean }) {
+/** Marketing header. Pass `right` to replace the nav and buttons (audit flow steps, actions). */
+export function SiteHeader({ right }: { right?: ReactNode }) {
   return (
-    <header className={dark ? "border-b border-[#262D38]" : "border-b border-line"}>
+    <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur">
       <nav
         aria-label="Main"
-        className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-4 px-8 py-[18px]"
+        className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-3"
       >
-        <Link href="/" className={`no-underline ${dark ? "text-white hover:text-white" : ""}`}>
-          <Wordmark inverted={dark} />
+        <Link href="/" aria-label="Upnamed home">
+          <Wordmark />
         </Link>
-        {step ? (
-          <span className={`font-mono text-[13px] ${dark ? "text-[#9AA2AF]" : "text-muted"}`}>
-            {step}
-          </span>
-        ) : (
+        {right ?? (
           <>
-            <div className="flex flex-wrap items-center gap-7 text-[15px] font-medium">
+            <div className="hidden items-center gap-1 md:flex">
               {NAV.map((n) => (
-                <Link key={n.label} href={n.href} className="no-underline">
-                  {n.label}
-                </Link>
+                <Button key={n.href} variant="ghost" asChild>
+                  <Link href={n.href} className="text-muted-foreground">
+                    {n.label}
+                  </Link>
+                </Button>
               ))}
             </div>
-            <div className="flex items-center gap-3">
-              <Link href="/app" className="px-2 py-3 text-[15px] font-medium no-underline">
-                Demo app
-              </Link>
-              <Link
-                href="/audit"
-                className="rounded-full bg-ink px-[18px] py-3 text-[15px] font-semibold text-white no-underline hover:bg-[#262D38] hover:text-white"
-              >
-                Free audit
-              </Link>
+            <div className="flex items-center gap-2">
+              <Button variant="ghost" asChild>
+                <Link href="/app">Sample report</Link>
+              </Button>
+              <Button asChild>
+                <Link href="/audit">Run free audit</Link>
+              </Button>
             </div>
           </>
         )}
       </nav>
     </header>
+  );
+}
+
+/** Two-step indicator used in the audit flow header. */
+export function AuditSteps({ step }: { step: 1 | 2 }) {
+  const items = ["Details", "Results"];
+  return (
+    <ol className="flex items-center gap-2 text-sm text-muted-foreground" aria-label="Progress">
+      {items.map((label, i) => {
+        const n = i + 1;
+        const current = n === step;
+        const done = n < step;
+        return (
+          <li key={label} className="flex items-center gap-2">
+            {i > 0 ? <span aria-hidden="true" className="h-px w-6 bg-border" /> : null}
+            <span
+              aria-current={current ? "step" : undefined}
+              className={`flex size-5 items-center justify-center rounded-full text-[11px] ${
+                current || done
+                  ? "bg-primary text-primary-foreground"
+                  : "border border-border text-muted-foreground"
+              }`}
+            >
+              {n}
+            </span>
+            <span className={current ? "font-medium text-foreground" : ""}>{label}</span>
+          </li>
+        );
+      })}
+    </ol>
   );
 }

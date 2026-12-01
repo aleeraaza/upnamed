@@ -7,7 +7,16 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!**/docs", "!**/.next", "!**/drizzle"]
+    "includes": [
+      "**",
+      "!**/docs",
+      "!**/.next",
+      "!**/drizzle",
+      "!**/apps/web/components/ui",
+      "!**/apps/web/hooks",
+      "!**/apps/web/lib/utils.ts",
+      "!**/apps/web/lib/highlighter.tsx"
+    ]
   },
   "formatter": {
     "enabled": true,

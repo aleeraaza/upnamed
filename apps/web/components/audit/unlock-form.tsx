@@ -1,35 +1,44 @@
 "use client";
 
 import type { Fix } from "@upnamed/core";
+import { CircleCheck } from "lucide-react";
 import { type FormEvent, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 import { FixRow } from "./fix-row";
 
 interface Props {
   shareId: string;
   totalFixes: number;
-  /** Fixes already shown above; numbering continues from here. */
+  /** Fixes already shown on the page; the unlocked list starts after these. */
   startIndex: number;
 }
 
-/** Email gate for the full fix list. On success it shows the remaining fixes. */
+/** Email gate for the full fix list, shown on an inverted (dark) card. */
 export function UnlockForm({ shareId, totalFixes, startIndex }: Props) {
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
   const [error, setError] = useState<string | null>(null);
+  const [consent, setConsent] = useState(false);
   const [fixes, setFixes] = useState<Fix[]>([]);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
+    if (!consent) {
+      setError("Tick the box so we can email you.");
+      return;
+    }
     const form = new FormData(e.currentTarget);
     setState("sending");
     try {
       const res = await fetch(`/api/audits/${shareId}/unlock`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          email: String(form.get("email") ?? ""),
-          consent: form.get("consent") === "on",
-        }),
+        body: JSON.stringify({ email: String(form.get("email") ?? ""), consent: true }),
       });
       const body = (await res.json().catch(() => ({}))) as { fixes?: Fix[]; error?: string };
       if (!res.ok || !body.fixes) {
@@ -45,80 +54,92 @@ export function UnlockForm({ shareId, totalFixes, startIndex }: Props) {
     }
   }
 
-  if (state === "done") {
-    return (
-      <div className="flex flex-col gap-3.5 rounded-[20px] bg-ink p-8 text-white">
-        <h2 className="m-0 font-display text-[30px] leading-[1.1] font-extrabold tracking-[-0.02em]">
-          Your full list is unlocked.
-        </h2>
-        <p className="m-0 text-[15px] text-[#C5CAD3]">
-          We’ll re-check these answers in 30 days so you can see what changed.
-        </p>
-        {fixes.length > 0 ? (
-          <ul className="m-0 list-none overflow-hidden rounded-2xl bg-white p-0 text-ink">
-            {fixes.map((f, i) => (
-              <FixRow
-                key={f.key}
-                fix={f}
-                index={startIndex + i + 1}
-                last={i === fixes.length - 1}
-              />
-            ))}
-          </ul>
-        ) : (
-          <p className="m-0 text-[15px] text-[#C5CAD3]">
-            Those were all the fixes from this sample.
-          </p>
-        )}
-      </div>
-    );
-  }
-
   return (
-    <form
-      id="full"
-      onSubmit={onSubmit}
-      aria-label="Get the full report"
-      className="flex flex-col gap-4 rounded-[20px] bg-ink p-8 text-white"
-    >
-      <h2 className="m-0 font-display text-[30px] leading-[1.1] font-extrabold tracking-[-0.02em]">
-        Get all {totalFixes} {totalFixes === 1 ? "fix" : "fixes"} and a re-check in 30 days.
-      </h2>
-      <p className="m-0 text-[15px] leading-[1.55] text-[#C5CAD3]">
-        Free. We’ll email the report and re-run these questions next month so you can see what
-        changed.
-      </p>
-      <label htmlFor="email" className="text-sm font-medium text-[#D5D9E0]">
-        Work email
-      </label>
-      <input
-        id="email"
-        name="email"
-        type="email"
-        required
-        autoComplete="email"
-        placeholder="you@yourbusiness.com"
-        className="rounded-[10px] border border-[#3A414D] bg-ink-2 px-4 py-3.5 text-base text-white placeholder:text-[#8A919C]"
-      />
-      <label className="flex items-start gap-2.5 text-sm leading-normal text-[#C5CAD3]">
-        <input type="checkbox" name="consent" required className="mt-1 size-4 accent-marker" />
-        Email me this report and the 30-day re-check. I can unsubscribe any time.
-      </label>
-      {error ? (
-        <p role="alert" className="m-0 text-sm text-down">
-          {error}
-        </p>
-      ) : null}
-      <button
-        type="submit"
-        disabled={state === "sending"}
-        className="cursor-pointer rounded-[10px] border-0 bg-marker px-5 py-3.5 text-base font-semibold text-ink hover:bg-[#e8d63a] disabled:opacity-70"
-      >
-        {state === "sending" ? "Unlocking…" : "Send my full report"}
-      </button>
-      <p className="m-0 text-[13px] text-[#9AA2AF]">
-        Weekly tracking on all six engines starts at $199/mo.
-      </p>
-    </form>
+    <Card id="unlock" className="scroll-mt-24 bg-inverse text-inverse-foreground ring-0">
+      {state === "done" ? (
+        <>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-xl font-bold">
+              <CircleCheck className="size-5" aria-hidden="true" /> Your full list is unlocked
+            </CardTitle>
+            <CardDescription className="text-inverse-muted">
+              We’ll re-check these answers in 30 days so you can see what changed.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-2 text-foreground">
+            {fixes.length > 0 ? (
+              fixes.map((f) => <FixRow key={f.key} fix={f} />)
+            ) : (
+              <p className="m-0 text-sm text-inverse-muted">
+                Those were all the fixes from this sample.
+              </p>
+            )}
+          </CardContent>
+        </>
+      ) : (
+        <>
+          <CardHeader>
+            <CardTitle className="text-xl font-bold tracking-tight">
+              Get all {totalFixes} {totalFixes === 1 ? "fix" : "fixes"} and a re-check in 30 days
+            </CardTitle>
+            <CardDescription className="text-inverse-muted">
+              Free. We’ll email the report and re-run these questions next month.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={onSubmit} aria-label="Get the full report">
+              <FieldGroup className="gap-4">
+                <Field>
+                  <FieldLabel htmlFor="email">Work email</FieldLabel>
+                  <Input
+                    id="email"
+                    name="email"
+                    type="email"
+                    required
+                    autoComplete="email"
+                    placeholder="you@yourbusiness.com"
+                    className="border-inverse-muted/40 bg-transparent text-inverse-foreground placeholder:text-inverse-muted"
+                  />
+                </Field>
+                <Field orientation="horizontal">
+                  <Checkbox
+                    id="consent"
+                    checked={consent}
+                    onCheckedChange={(v) => setConsent(v === true)}
+                    className="border-inverse-muted"
+                  />
+                  <FieldLabel htmlFor="consent" className="font-normal text-inverse-muted">
+                    Email me this report and the re-check. I can unsubscribe any time.
+                  </FieldLabel>
+                </Field>
+                {error ? (
+                  <p role="alert" className="m-0 text-sm text-warning">
+                    {error}
+                  </p>
+                ) : null}
+                <Button
+                  type="submit"
+                  variant="secondary"
+                  size="lg"
+                  disabled={state === "sending"}
+                  className="h-10"
+                >
+                  {state === "sending" ? (
+                    <>
+                      <Spinner /> Unlocking…
+                    </>
+                  ) : (
+                    "Send my full report"
+                  )}
+                </Button>
+                <p className="m-0 text-xs text-inverse-muted">
+                  Weekly tracking on all six engines starts at $199/mo.
+                </p>
+              </FieldGroup>
+            </form>
+          </CardContent>
+        </>
+      )}
+    </Card>
   );
 }

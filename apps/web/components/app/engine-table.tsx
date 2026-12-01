@@ -2,6 +2,17 @@
 
 import type { EngineId } from "@upnamed/core";
 import { useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardAction, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const LABEL: Record<EngineId | "all", string> = {
   all: "All",
@@ -20,10 +31,9 @@ export interface EngineTableRow {
   namedInstead: string;
 }
 
-/** "Questions where you're weakest", filterable by engine (the interactive tabs from the design). */
+/** "Questions where you're weakest", filterable by engine. */
 export function EngineTable({ rows, engines }: { rows: EngineTableRow[]; engines: EngineId[] }) {
   const [engine, setEngine] = useState<EngineId | "all">("all");
-  const tabs: (EngineId | "all")[] = ["all", ...engines];
 
   const score = (r: EngineTableRow) => {
     const cells = engine === "all" ? Object.values(r.byEngine) : [r.byEngine[engine]];
@@ -34,67 +44,55 @@ export function EngineTable({ rows, engines }: { rows: EngineTableRow[]; engines
   const sorted = [...rows].sort((a, b) => score(a).rate - score(b).rate).slice(0, 6);
 
   return (
-    <section
-      aria-label="Questions by engine"
-      className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-[22px]"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="m-0 text-lg font-semibold">Questions where you’re weakest</h2>
-        <div
-          role="tablist"
-          aria-label="Engine"
-          className="flex flex-wrap gap-1.5 rounded-xl bg-paper p-1"
-        >
-          {tabs.map((t) => {
-            const selected = t === engine;
+    <Card className="pb-0">
+      <CardHeader className="flex-wrap">
+        <CardTitle className="font-semibold">Questions where you’re weakest</CardTitle>
+        <CardAction>
+          <Tabs value={engine} onValueChange={(v) => setEngine(v as EngineId | "all")}>
+            <TabsList aria-label="Engine" className="flex-wrap">
+              {(["all", ...engines] as const).map((t) => (
+                <TabsTrigger key={t} value={t}>
+                  {LABEL[t]}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+        </CardAction>
+      </CardHeader>
+      <Table>
+        <TableHeader>
+          <TableRow className="bg-muted">
+            <TableHead className="pl-4">Question</TableHead>
+            <TableHead>Named</TableHead>
+            <TableHead className="pr-4">Named most instead</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {sorted.map((r) => {
+            const s = score(r);
+            const weak = s.rate < 0.25;
             return (
-              <button
-                key={t}
-                type="button"
-                role="tab"
-                aria-selected={selected}
-                onClick={() => setEngine(t)}
-                className={`min-h-10 cursor-pointer rounded-[9px] border-0 px-3 py-2 text-sm font-medium ${
-                  selected ? "bg-ink text-white" : "bg-transparent text-text-2 hover:text-ink"
-                }`}
-              >
-                {LABEL[t]}
-              </button>
+              <TableRow key={r.id}>
+                <TableCell className="py-3 pl-4 whitespace-normal">{r.text}</TableCell>
+                <TableCell>
+                  <Badge
+                    className={
+                      weak
+                        ? "bg-warning text-warning-foreground"
+                        : "bg-success text-success-foreground"
+                    }
+                  >
+                    {s.named}/{s.runs}
+                  </Badge>
+                </TableCell>
+                <TableCell className="pr-4 whitespace-normal text-muted-foreground">
+                  {r.namedInstead}
+                </TableCell>
+              </TableRow>
             );
           })}
-        </div>
-      </div>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[560px] border-collapse text-[15px]">
-          <thead>
-            <tr className="text-left font-mono text-xs text-muted">
-              <th scope="col" className="py-2.5 pr-2 font-medium">
-                QUESTION
-              </th>
-              <th scope="col" className="px-2 py-2.5 font-medium">
-                NAMED
-              </th>
-              <th scope="col" className="py-2.5 pl-2 font-medium">
-                NAMED MOST INSTEAD
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {sorted.map((r) => {
-              const s = score(r);
-              return (
-                <tr key={r.id} className="border-t border-line-2">
-                  <td className="py-3.5 pr-2">{r.text}</td>
-                  <td className={`px-2 py-3.5 font-mono ${s.named === 0 ? "text-down-ink" : ""}`}>
-                    {s.named}/{s.runs}
-                  </td>
-                  <td className="py-3.5 pl-2 text-text-2">{r.namedInstead}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-    </section>
+        </TableBody>
+      </Table>
+    </Card>
   );
 }

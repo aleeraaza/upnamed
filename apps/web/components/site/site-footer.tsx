@@ -1,22 +1,24 @@
 import Link from "next/link";
+import { Separator } from "@/components/ui/separator";
+import { Wordmark } from "@/components/wordmark";
 
 export function SiteFooter() {
   return (
-    <footer className="bg-ink text-[#B8BEC9]">
-      <div className="mx-auto flex max-w-[1240px] flex-wrap justify-between gap-6 px-8 py-14 text-sm">
-        <span className="font-display text-[22px] font-extrabold text-white">upnamed</span>
-        <p className="m-0 max-w-[560px] leading-relaxed">
-          Upnamed is independent and not affiliated with OpenAI, Google, Anthropic or Perplexity.
-          Product names are trademarks of their owners.
+    <footer>
+      <Separator />
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-8 text-sm text-muted-foreground">
+        <Wordmark className="text-base text-foreground" />
+        <p className="m-0">
+          Independent. Not affiliated with OpenAI, Google, Anthropic or Perplexity.
         </p>
         <div className="flex gap-5">
-          <Link href="/privacy" className="text-[#D5D9E0] hover:text-white">
+          <Link href="/privacy" className="hover:text-foreground">
             Privacy
           </Link>
-          <Link href="/terms" className="text-[#D5D9E0] hover:text-white">
+          <Link href="/terms" className="hover:text-foreground">
             Terms
           </Link>
-          <a href="mailto:hello@upnamed.com" className="text-[#D5D9E0] hover:text-white">
+          <a href="mailto:hello@upnamed.com" className="hover:text-foreground">
             Contact
           </a>
         </div>
